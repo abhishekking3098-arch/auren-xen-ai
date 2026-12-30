@@ -1,0 +1,1178 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUREN XEN — AI Trading Intelligence</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #05070b;
+      color: #e2e8f0;
+      background-image: radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.08), transparent 42%), radial-gradient(circle at 85% 10%, rgba(148, 163, 184, 0.05), transparent 36%);
+    }
+    .glass-card {
+      background: rgba(12, 16, 26, 0.84);
+      border: 1px solid rgba(71, 85, 105, 0.35);
+      backdrop-filter: blur(12px);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      border-color: rgba(99, 102, 241, 0.6);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .live-dot {
+      animation: pulse-dot 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#05070b]/92 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-800 via-slate-900 to-black border border-slate-600/60 flex items-center justify-center shrink-0 shadow-lg shadow-black/50">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M7 26L14.5 9L18.5 18.5L22.5 9L29 26" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 21.5H25" stroke="#818CF8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-[0.16em] uppercase text-white truncate">AUREN XEN</h1>
+            <span class="text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-slate-800/90 text-indigo-300 border border-indigo-400/30">AI v1</span>
+          </div>
+          <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400 truncate">Trading Intelligence</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="dataSourceBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+          <span id="dataSourceText">Connecting...</span>
+        </span>
+        <button id="openRulesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">My Rules</span>
+        </button>
+        <button id="openKeyModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-md shadow-indigo-600/20">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span id="keyBtnLabel">Gemini Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Coin & Timeframe Control Bar -->
+    <section class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="coinSelector">
+        <button type="button" data-symbol="BTCUSDT" class="coin-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700/80 transition">BTC / USDT</button>
+        <button type="button" data-symbol="ETHUSDT" class="coin-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">ETH / USDT</button>
+        <button type="button" data-symbol="SOLUSDT" class="coin-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">SOL / USDT</button>
+        <button type="button" data-symbol="BNBUSDT" class="coin-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">BNB / USDT</button>
+        <button type="button" data-symbol="XRPUSDT" class="coin-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">XRP / USDT</button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800" id="tfSelector">
+          <button type="button" data-tf="15m" class="tf-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">15m</button>
+          <button type="button" data-tf="1h" class="tf-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white transition">1H</button>
+          <button type="button" data-tf="4h" class="tf-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">4H</button>
+          <button type="button" data-tf="1d" class="tf-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">1D</button>
+        </div>
+        <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Refresh Market Data">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refreshIcon"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Ticker Header & Key KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="col-span-2 lg:col-span-1 glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400" id="activePairLabel">BTC / USDT</span>
+          <span id="priceChangeBadge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white" id="livePrice">$--</div>
+        <div class="mt-1 text-[11px] text-slate-400" id="highLowLabel">24h H: -- | L: --</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400">RSI (14)</span>
+          <span id="rsiBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="rsiValue">--</div>
+        <div class="mt-1 text-[11px] text-slate-400" id="rsiRuleLabel">Zone: 30 / 70</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400" id="emaHeaderLabel">EMA 20 / 50</span>
+          <span id="emaBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-lg sm:text-xl font-bold text-white" id="emaValues">--</div>
+        <div class="mt-1 text-[11px] text-slate-400" id="emaSlopeLabel">Trend structure</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400">MACD (12,26,9)</span>
+          <span id="macdBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="macdValue">--</div>
+        <div class="mt-1 text-[11px] text-slate-400" id="macdHistLabel">Histogram: --</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-400">ATR (14) & Vol</span>
+          <span id="volBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="atrValue">--</div>
+        <div class="mt-1 text-[11px] text-slate-400" id="volRatioLabel">Vol vs Avg: --</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Content: Chart + AI Verdict -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Price & EMA Chart + Support/Resistance & Trade Setup -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white">Price Action & EMA Overlay</h2>
+              <p class="text-xs text-slate-400" id="chartSubtitle">Last 80 candles with dynamic Support & Resistance</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-medium">
+              <span class="flex items-center gap-1 text-blue-400"><span class="w-2.5 h-0.5 bg-blue-400 inline-block"></span>Close</span>
+              <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legendFastEma">EMA 20</span></span>
+              <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span id="legendSlowEma">EMA 50</span></span>
+            </div>
+          </div>
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Support/Resistance + Auto Risk-Reward Setup -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-3">
+              <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
+              <h3 class="text-sm font-bold text-white">Key Support & Resistance</h3>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                <span class="text-rose-300 font-medium">Resistance 2 (Major)</span>
+                <span class="font-bold text-white font-mono" id="res2Val">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/15">
+                <span class="text-rose-200 font-medium">Resistance 1 (Near)</span>
+                <span class="font-bold text-white font-mono" id="res1Val">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/5 border border-emerald-500/15">
+                <span class="text-emerald-200 font-medium">Support 1 (Near)</span>
+                <span class="font-bold text-white font-mono" id="sup1Val">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                <span class="text-emerald-300 font-medium">Support 2 (Major)</span>
+                <span class="font-bold text-white font-mono" id="sup2Val">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="crosshair" class="w-4 h-4 text-blue-400"></i>
+                <h3 class="text-sm font-bold text-white">Auto Setup Levels</h3>
+              </div>
+              <span id="rrBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300">R:R 1:2.0</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/60">
+                <span class="text-slate-300 font-medium">Reference Entry Zone</span>
+                <span class="font-bold text-white font-mono" id="entryVal">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                <span class="text-rose-300 font-medium">Stop-Loss / Invalidation</span>
+                <span class="font-bold text-rose-200 font-mono" id="slVal">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <span class="text-emerald-300 font-medium">Target 1 (Primary)</span>
+                <span class="font-bold text-emerald-200 font-mono" id="tp1Val">--</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+                <span class="text-indigo-300 font-medium">Target 2 (Extended)</span>
+                <span class="font-bold text-indigo-200 font-mono" id="tp2Val">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Gemini AI Verdict & Copilot + Live News -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-indigo-500/30">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-300"></i>
+              </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-white">AI Verdict & Copilot</h2>
+                <p class="text-[11px] text-slate-400" id="aiEngineStatus">Instant Technical Engine • Add Gemini Key for Deep AI</p>
+              </div>
+            </div>
+            <span id="verdictPill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30">WAIT</span>
+          </div>
+
+          <!-- Confluence Score Bar -->
+          <div class="mb-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Technical Confluence Score</span>
+              <span class="font-bold text-white" id="confluenceScoreText">-- / 100</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="confluenceBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- AI Analysis Body -->
+          <div id="aiSummaryBox" class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-900/60 border border-slate-800/90 rounded-xl p-3.5 max-h-72 overflow-y-auto scrollbar-thin">
+            <p class="text-slate-400">Loading technical analysis...</p>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button id="runGeminiBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span id="runGeminiText">Run Gemini AI Deep Verdict</span>
+            </button>
+          </div>
+          <p id="aiHintNote" class="mt-2 text-[11px] text-slate-400">
+            Tip: Apni free Google AI Studio key upar "Gemini Key" mein daal kar live AI verdict chala sakta hai.
+          </p>
+        </div>
+
+        <!-- Live Market News Feed -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="newspaper" class="w-4 h-4 text-sky-400"></i>
+              <h3 class="text-sm font-bold text-white">Live Crypto Market News</h3>
+            </div>
+            <span class="text-[11px] text-slate-400" id="newsCountLabel">Fetching...</span>
+          </div>
+          <div id="newsContainer" class="space-y-2.5 max-h-64 overflow-y-auto scrollbar-thin pr-1">
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400">
+              Loading latest headlines...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEBI-Safe Educational Disclaimer -->
+    <footer class="glass-card rounded-2xl p-4 text-[11px] text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <p>
+        <strong class="text-slate-300">Disclaimer:</strong> AUREN XEN AI is a personal market research & educational analysis platform. It does not provide SEBI-registered investment advice, buy/sell tips, or guaranteed returns. Always manage risk and verify levels independently.
+      </p>
+      <span class="text-slate-500 shrink-0 tracking-wider uppercase text-[10px]">AUREN XEN • Phase 1 MVP</span>
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/40 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
+
+  <!-- Gemini API Key Modal -->
+  <div id="keyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md glass-card rounded-2xl p-5 space-y-4 border-indigo-500/40">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-indigo-400"></i>
+          <h3 class="text-base font-bold text-white">Connect Free Gemini API Key</h3>
+        </div>
+        <button id="closeKeyModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Apni Google AI Studio wali free key yahan paste kar. Yeh key sirf tere browser mein locally save hogi (kisi server par store nahi hoti).
+      </p>
+      <div>
+        <label for="geminiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Gemini API Key</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="clearKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 transition">Remove Key</button>
+        <button id="saveKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Strategy & AI Rules Modal ("Apna Control") -->
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg glass-card rounded-2xl p-5 space-y-4 border-indigo-500/40 max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-indigo-400"></i>
+          <h3 class="text-base font-bold text-white">Apni Strategy & AI Rules Customize Kar</h3>
+        </div>
+        <button id="closeRulesModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Jo bhi values ya AI instructions tu yahan badlega, poora dashboard aur Gemini AI turant tere naye rules ke hisaab se chalega.
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="fastEmaInput" class="block text-xs font-semibold text-slate-300 mb-1">Fast EMA Period</label>
+          <input id="fastEmaInput" type="number" min="5" max="100" value="20" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="slowEmaInput" class="block text-xs font-semibold text-slate-300 mb-1">Slow EMA Period</label>
+          <input id="slowEmaInput" type="number" min="15" max="200" value="50" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="rsiOversoldInput" class="block text-xs font-semibold text-slate-300 mb-1">RSI Oversold</label>
+          <input id="rsiOversoldInput" type="number" min="10" max="45" value="30" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="rsiOverboughtInput" class="block text-xs font-semibold text-slate-300 mb-1">RSI Overbought</label>
+          <input id="rsiOverboughtInput" type="number" min="55" max="90" value="70" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+      <div>
+        <label for="rrRatioInput" class="block text-xs font-semibold text-slate-300 mb-1">Target Risk-Reward Ratio (e.g. 2.0 = 1:2)</label>
+        <input id="rrRatioInput" type="number" step="0.5" min="1" max="5" value="2.0" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div>
+        <label for="customPromptInput" class="block text-xs font-semibold text-slate-300 mb-1">Custom AI Instructions (Gemini ko kya follow karna hai)</label>
+        <textarea id="customPromptInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">Hinglish mein crisp summary de. Strict capital protection follow kar — agar trend unclear ho ya risk-reward weak ho toh seedha WAIT bol.</textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="resetRulesBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset Defaults</button>
+        <button id="saveRulesBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Apply & Recalculate</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Safe LocalStorage Helpers ---
+    function safeGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+    function safeRemove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    // --- App State ---
+    const DEFAULT_RULES = {
+      fastEma: 20,
+      slowEma: 50,
+      rsiOversold: 30,
+      rsiOverbought: 70,
+      rrRatio: 2.0,
+      customPrompt: 'Hinglish mein crisp summary de. Strict capital protection follow kar — agar trend unclear ho ya risk-reward weak ho toh seedha WAIT bol.'
+    };
+
+    const state = {
+      symbol: 'BTCUSDT',
+      timeframe: '1h',
+      candles: [],
+      ticker24h: null,
+      news: [],
+      indicators: null,
+      dataSource: 'Connecting...',
+      geminiKey: safeGet('tp_gemini_key', ''),
+      rules: (() => {
+        try {
+          const saved = JSON.parse(safeGet('tp_rules', 'null'));
+          return saved ? { ...DEFAULT_RULES, ...saved } : { ...DEFAULT_RULES };
+        } catch (e) {
+          return { ...DEFAULT_RULES };
+        }
+      })(),
+      chartInstance: null
+    };
+
+    const BASE_PRICES = {
+      BTCUSDT: 94200,
+      ETHUSDT: 3380,
+      SOLUSDT: 196,
+      BNBUSDT: 695,
+      XRPUSDT: 2.18
+    };
+
+    // --- Formatting Helpers ---
+    function fmtPrice(num) {
+      if (num === null || num === undefined || isNaN(num)) return '--';
+      const abs = Math.abs(num);
+      if (abs >= 1000) return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (abs >= 10) return '$' + num.toFixed(2);
+      return '$' + num.toFixed(4);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // --- Technical Indicator Math ---
+    function calcEMA(values, period) {
+      const k = 2 / (period + 1);
+      const ema = [];
+      let prev = values[0];
+      for (let i = 0; i < values.length; i++) {
+        if (i === 0) {
+          ema.push(prev);
+        } else {
+          prev = values[i] * k + prev * (1 - k);
+          ema.push(prev);
+        }
+      }
+      return ema;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length <= period) return 50;
+      let gains = 0;
+      let losses = 0;
+      for (let i = 1; i <= period; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff;
+        else losses -= diff;
+      }
+      let avgGain = gains / period;
+      let avgLoss = losses / period;
+      for (let i = period + 1; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * (period - 1) + gain) / period;
+        avgLoss = (avgLoss * (period - 1) + loss) / period;
+      }
+      if (avgLoss === 0) return 100;
+      const rs = avgGain / avgLoss;
+      return 100 - (100 / (1 + rs));
+    }
+
+    function calcMACD(closes) {
+      const ema12 = calcEMA(closes, 12);
+      const ema26 = calcEMA(closes, 26);
+      const macdLine = closes.map((_, i) => ema12[i] - ema26[i]);
+      const signalLine = calcEMA(macdLine, 9);
+      const lastIdx = closes.length - 1;
+      const macd = macdLine[lastIdx];
+      const signal = signalLine[lastIdx];
+      return { macd, signal, hist: macd - signal };
+    }
+
+    function calcATR(candles, period = 14) {
+      if (candles.length < 2) return 0;
+      const trs = [];
+      for (let i = 1; i < candles.length; i++) {
+        const c = candles[i];
+        const prevClose = candles[i - 1].close;
+        const tr = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
+        trs.push(tr);
+      }
+      const slice = trs.slice(-period);
+      return slice.reduce((a, b) => a + b, 0) / Math.max(slice.length, 1);
+    }
+
+    function calcSupportResistance(candles) {
+      const recent = candles.slice(-60);
+      const highs = recent.map(c => c.high).sort((a, b) => b - a);
+      const lows = recent.map(c => c.low).sort((a, b) => a - b);
+      const lastPrice = candles[candles.length - 1].close;
+
+      const res2 = highs[0];
+      const res1 = highs[Math.min(8, highs.length - 1)];
+      const sup1 = lows[Math.min(8, lows.length - 1)];
+      const sup2 = lows[0];
+
+      return {
+        res2: Math.max(res2, lastPrice * 1.015),
+        res1: Math.max(res1, lastPrice * 1.005),
+        sup1: Math.min(sup1, lastPrice * 0.995),
+        sup2: Math.min(sup2, lastPrice * 0.985)
+      };
+    }
+
+    function analyzeCandles() {
+      const candles = state.candles;
+      if (!candles.length) return;
+      const closes = candles.map(c => c.close);
+      const volumes = candles.map(c => c.volume);
+      const last = candles[candles.length - 1];
+      const first24 = candles[Math.max(0, candles.length - 24)];
+
+      const fastArr = calcEMA(closes, state.rules.fastEma);
+      const slowArr = calcEMA(closes, state.rules.slowEma);
+      const fastEma = fastArr[fastArr.length - 1];
+      const slowEma = slowArr[slowArr.length - 1];
+      const rsi = calcRSI(closes, 14);
+      const macdObj = calcMACD(closes);
+      const atr = calcATR(candles, 14);
+      const atrPct = last.close > 0 ? (atr / last.close) * 100 : 0;
+      const avgVol = volumes.slice(-20).reduce((a, b) => a + b, 0) / Math.min(20, volumes.length);
+      const volRatio = avgVol > 0 ? last.volume / avgVol : 1;
+      const sr = calcSupportResistance(candles);
+
+      // Confluence Scoring (0-100)
+      let score = 50;
+      if (fastEma > slowEma) score += 15; else score -= 15;
+      if (last.close > fastEma) score += 10; else score -= 10;
+      if (macdObj.hist > 0) score += 10; else score -= 10;
+      if (rsi <= state.rules.rsiOversold) score += 12;
+      else if (rsi >= state.rules.rsiOverbought) score -= 12;
+      else if (rsi > 52) score += 5;
+      else if (rsi < 48) score -= 5;
+      if (volRatio > 1.25) score += (last.close >= last.open ? 5 : -5);
+      score = Math.max(5, Math.min(95, Math.round(score)));
+
+      let bias = 'WAIT';
+      if (score >= 64) bias = 'BULLISH';
+      else if (score <= 36) bias = 'BEARISH';
+
+      const riskUnit = Math.max(atr * 1.4, last.close * 0.008);
+      const rr = Number(state.rules.rrRatio) || 2.0;
+      let entry = last.close;
+      let sl, tp1, tp2;
+
+      if (bias === 'BEARISH') {
+        sl = entry + riskUnit;
+        tp1 = entry - riskUnit * rr;
+        tp2 = entry - riskUnit * (rr + 1);
+      } else {
+        sl = entry - riskUnit;
+        tp1 = entry + riskUnit * rr;
+        tp2 = entry + riskUnit * (rr + 1);
+      }
+
+      const changePct = state.ticker24h
+        ? parseFloat(state.ticker24h.priceChangePercent)
+        : ((last.close - first24.close) / first24.close) * 100;
+
+      const high24 = state.ticker24h ? parseFloat(state.ticker24h.highPrice) : Math.max(...candles.slice(-24).map(c => c.high));
+      const low24 = state.ticker24h ? parseFloat(state.ticker24h.lowPrice) : Math.min(...candles.slice(-24).map(c => c.low));
+
+      state.indicators = {
+        price: last.close,
+        changePct,
+        high24,
+        low24,
+        fastArr,
+        slowArr,
+        fastEma,
+        slowEma,
+        rsi,
+        macd: macdObj.macd,
+        macdSignal: macdObj.signal,
+        macdHist: macdObj.hist,
+        atr,
+        atrPct,
+        volRatio,
+        sr,
+        score,
+        bias,
+        entry,
+        sl,
+        tp1,
+        tp2,
+        rr
+      };
+
+      renderIndicators();
+      renderChart();
+      renderLocalVerdict();
+    }
+
+    // --- Data Fetching (Binance Public API -> Fallback Sample Generator) ---
+    function generateFallbackCandles(symbol) {
+      const base = BASE_PRICES[symbol] || 100;
+      const now = Date.now();
+      const stepMs = state.timeframe === '15m' ? 900000 : state.timeframe === '1h' ? 3600000 : state.timeframe === '4h' ? 14400000 : 86400000;
+      let price = base * 0.97;
+      const arr = [];
+      let seed = symbol.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) + state.timeframe.length * 17;
+      const rand = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+      for (let i = 99; i >= 0; i--) {
+        const drift = (rand() - 0.485) * 0.016;
+        const open = price;
+        const close = open * (1 + drift);
+        const high = Math.max(open, close) * (1 + rand() * 0.006);
+        const low = Math.min(open, close) * (1 - rand() * 0.006);
+        const volume = (500 + rand() * 2000) * (base > 1000 ? 1 : 50);
+        arr.push({ time: now - i * stepMs, open, high, low, close, volume });
+        price = close;
+      }
+      return arr;
+    }
+
+    async function fetchMarketData() {
+      const refreshIcon = document.getElementById('refreshIcon');
+      refreshIcon.classList.add('animate-spin');
+      document.getElementById('dataSourceText').textContent = 'Syncing...';
+
+      try {
+        const [klineRes, tickerRes] = await Promise.all([
+          fetch(`https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=100`),
+          fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${state.symbol}`)
+        ]);
+        if (!klineRes.ok) throw new Error('Binance klines unavailable');
+        const klines = await klineRes.json();
+        const ticker = tickerRes.ok ? await tickerRes.json() : null;
+
+        state.candles = klines.map(k => ({
+          time: Number(k[0]),
+          open: parseFloat(k[1]),
+          high: parseFloat(k[2]),
+          low: parseFloat(k[3]),
+          close: parseFloat(k[4]),
+          volume: parseFloat(k[5])
+        }));
+        state.ticker24h = ticker;
+        state.dataSource = 'Live Binance';
+        updateSourceBadge(true);
+      } catch (err) {
+        state.candles = generateFallbackCandles(state.symbol);
+        state.ticker24h = null;
+        state.dataSource = 'Sample Feed (Offline)';
+        updateSourceBadge(false);
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+        analyzeCandles();
+      }
+    }
+
+    async function fetchNews() {
+      const container = document.getElementById('newsContainer');
+      const countLabel = document.getElementById('newsCountLabel');
+      try {
+        const res = await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');
+        if (!res.ok) throw new Error('News API error');
+        const json = await res.json();
+        const items = (json.Data || []).slice(0, 8);
+        state.news = items.map(n => ({
+          title: n.title,
+          source: n.source_info?.name || n.source || 'Crypto News',
+          url: n.url,
+          published: new Date(n.published_on * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }));
+        countLabel.textContent = `${state.news.length} Live Headlines`;
+        renderNews();
+      } catch (e) {
+        state.news = [
+          { title: 'Live news feed temporarily unreachable in this network — technical indicators remain active.', source: 'System Notice', url: '', published: 'Now' }
+        ];
+        countLabel.textContent = 'Offline Notice';
+        renderNews();
+      }
+    }
+
+    // --- UI Rendering ---
+    function updateSourceBadge(isLive) {
+      const badge = document.getElementById('dataSourceBadge');
+      const text = document.getElementById('dataSourceText');
+      text.textContent = state.dataSource;
+      if (isLive) {
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25';
+      } else {
+        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25';
+      }
+    }
+
+    function renderIndicators() {
+      const ind = state.indicators;
+      if (!ind) return;
+
+      const pairFormatted = state.symbol.replace('USDT', ' / USDT');
+      document.getElementById('activePairLabel').textContent = pairFormatted;
+      document.getElementById('livePrice').textContent = fmtPrice(ind.price);
+      document.getElementById('highLowLabel').textContent = `24h H: ${fmtPrice(ind.high24)} | L: ${fmtPrice(ind.low24)}`;
+
+      const chgEl = document.getElementById('priceChangeBadge');
+      const sign = ind.changePct >= 0 ? '+' : '';
+      chgEl.textContent = `${sign}${ind.changePct.toFixed(2)}%`;
+      chgEl.className = ind.changePct >= 0
+        ? 'text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300'
+        : 'text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+
+      // RSI
+      document.getElementById('rsiValue').textContent = ind.rsi.toFixed(1);
+      document.getElementById('rsiRuleLabel').textContent = `Zone: ${state.rules.rsiOversold} / ${state.rules.rsiOverbought}`;
+      const rsiBadge = document.getElementById('rsiBadge');
+      if (ind.rsi <= state.rules.rsiOversold) {
+        rsiBadge.textContent = 'Oversold';
+        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+      } else if (ind.rsi >= state.rules.rsiOverbought) {
+        rsiBadge.textContent = 'Overbought';
+        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+      } else {
+        rsiBadge.textContent = 'Neutral';
+        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+      }
+
+      // EMA
+      document.getElementById('emaHeaderLabel').textContent = `EMA ${state.rules.fastEma} / ${state.rules.slowEma}`;
+      document.getElementById('legendFastEma').textContent = `EMA ${state.rules.fastEma}`;
+      document.getElementById('legendSlowEma').textContent = `EMA ${state.rules.slowEma}`;
+      document.getElementById('emaValues').textContent = `${fmtPrice(ind.fastEma)}`;
+      document.getElementById('emaSlopeLabel').textContent = `Slow: ${fmtPrice(ind.slowEma)}`;
+      const emaBadge = document.getElementById('emaBadge');
+      if (ind.fastEma > ind.slowEma) {
+        emaBadge.textContent = 'Bullish Cross';
+        emaBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+      } else {
+        emaBadge.textContent = 'Bearish Cross';
+        emaBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+      }
+
+      // MACD
+      document.getElementById('macdValue').textContent = ind.macd.toFixed(ind.price > 100 ? 2 : 4);
+      document.getElementById('macdHistLabel').textContent = `Hist: ${ind.macdHist >= 0 ? '+' : ''}${ind.macdHist.toFixed(ind.price > 100 ? 2 : 4)}`;
+      const macdBadge = document.getElementById('macdBadge');
+      if (ind.macdHist >= 0) {
+        macdBadge.textContent = 'Positive';
+        macdBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+      } else {
+        macdBadge.textContent = 'Negative';
+        macdBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+      }
+
+      // ATR & Vol
+      document.getElementById('atrValue').textContent = `${ind.atrPct.toFixed(2)}%`;
+      document.getElementById('volRatioLabel').textContent = `Vol vs Avg: ${ind.volRatio.toFixed(2)}x`;
+      const volBadge = document.getElementById('volBadge');
+      if (ind.atrPct > 2.2) {
+        volBadge.textContent = 'High Vol';
+        volBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300';
+      } else {
+        volBadge.textContent = 'Normal';
+        volBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+      }
+
+      // S/R & Setup
+      document.getElementById('res2Val').textContent = fmtPrice(ind.sr.res2);
+      document.getElementById('res1Val').textContent = fmtPrice(ind.sr.res1);
+      document.getElementById('sup1Val').textContent = fmtPrice(ind.sr.sup1);
+      document.getElementById('sup2Val').textContent = fmtPrice(ind.sr.sup2);
+
+      document.getElementById('rrBadge').textContent = `R:R 1:${ind.rr.toFixed(1)}`;
+      document.getElementById('entryVal').textContent = fmtPrice(ind.entry);
+      document.getElementById('slVal').textContent = fmtPrice(ind.sl);
+      document.getElementById('tp1Val').textContent = fmtPrice(ind.tp1);
+      document.getElementById('tp2Val').textContent = fmtPrice(ind.tp2);
+    }
+
+    function renderChart() {
+      const ind = state.indicators;
+      if (!ind) return;
+      const sliceCount = 80;
+      const candles = state.candles.slice(-sliceCount);
+      const fastSlice = ind.fastArr.slice(-sliceCount);
+      const slowSlice = ind.slowArr.slice(-sliceCount);
+
+      const labels = candles.map(c => {
+        const d = new Date(c.time);
+        return state.timeframe === '1d'
+          ? d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+          : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      });
+
+      const ctx = document.getElementById('priceChart').getContext('2d');
+      if (state.chartInstance) {
+        state.chartInstance.destroy();
+      }
+
+      state.chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Price',
+              data: candles.map(c => c.close),
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.12)',
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.2
+            },
+            {
+              label: `EMA ${state.rules.fastEma}`,
+              data: fastSlice,
+              borderColor: '#f59e0b',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              tension: 0.2
+            },
+            {
+              label: `EMA ${state.rules.slowEma}`,
+              data: slowSlice,
+              borderColor: '#a855f7',
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              tension: 0.2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#94a3b8',
+              bodyColor: '#f8fafc',
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtPrice(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#64748b', maxTicksLimit: 7, font: { size: 10 } },
+              grid: { color: 'rgba(51, 65, 85, 0.22)' }
+            },
+            y: {
+              position: 'right',
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: (v) => fmtPrice(v)
+              },
+              grid: { color: 'rgba(51, 65, 85, 0.22)' }
+            }
+          }
+        }
+      });
+    }
+
+    function setVerdictPill(bias) {
+      const pill = document.getElementById('verdictPill');
+      pill.textContent = bias;
+      if (bias === 'BULLISH') {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+      } else if (bias === 'BEARISH') {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-500/15 text-rose-300 border border-rose-500/35';
+      } else {
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35';
+      }
+    }
+
+    function renderLocalVerdict() {
+      const ind = state.indicators;
+      if (!ind) return;
+      setVerdictPill(ind.bias);
+      document.getElementById('confluenceScoreText').textContent = `${ind.score} / 100`;
+      const bar = document.getElementById('confluenceBar');
+      bar.style.width = `${ind.score}%`;
+      bar.className = ind.bias === 'BULLISH'
+        ? 'h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-500'
+        : ind.bias === 'BEARISH'
+        ? 'h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500'
+        : 'h-full rounded-full bg-gradient-to-r from-slate-500 to-amber-400 transition-all duration-500';
+
+      const trendText = ind.fastEma > ind.slowEma
+        ? `EMA ${state.rules.fastEma} (${fmtPrice(ind.fastEma)}) is above EMA ${state.rules.slowEma} (${fmtPrice(ind.slowEma)}) — short-term bullish structure.`
+        : `EMA ${state.rules.fastEma} (${fmtPrice(ind.fastEma)}) is below EMA ${state.rules.slowEma} (${fmtPrice(ind.slowEma)}) — short-term bearish pressure.`;
+
+      const rsiText = ind.rsi <= state.rules.rsiOversold
+        ? `RSI (${ind.rsi.toFixed(1)}) oversold zone mein hai — bounce/pullback watch kar.`
+        : ind.rsi >= state.rules.rsiOverbought
+        ? `RSI (${ind.rsi.toFixed(1)}) overbought zone mein hai — FOMO entry avoid kar.`
+        : `RSI (${ind.rsi.toFixed(1)}) neutral zone mein hai, clean momentum confirmation ka wait kar.`;
+
+      const invalidationText = ind.bias === 'BEARISH'
+        ? `Bearish setup invalid ho jayega agar candle ${fmtPrice(ind.sl)} ke upar close hoti hai.`
+        : `Bullish setup invalid ho jayega agar price ${fmtPrice(ind.sl)} ke niche break karta hai.`;
+
+      document.getElementById('aiSummaryBox').innerHTML = `
+        <div class="space-y-2.5">
+          <div class="text-xs uppercase tracking-wider font-bold text-indigo-300">Auto Technical Summary (${state.symbol} • ${state.timeframe.toUpperCase()})</div>
+          <p><strong class="text-white">Trend:</strong> ${trendText}</p>
+          <p><strong class="text-white">Momentum:</strong> ${rsiText} MACD histogram ${ind.macdHist >= 0 ? 'positive' : 'negative'} hai aur volume average ka ${ind.volRatio.toFixed(2)}x hai.</p>
+          <p><strong class="text-white">Setup Invalidation:</strong> ${invalidationText}</p>
+        </div>
+      `;
+    }
+
+    function renderNews() {
+      const container = document.getElementById('newsContainer');
+      container.innerHTML = state.news.map(item => `
+        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-slate-700 transition">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 mb-1">
+            <span class="font-semibold text-sky-400">${escapeHtml(item.source)}</span>
+            <span>${escapeHtml(item.published)}</span>
+          </div>
+          ${item.url
+            ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-200 hover:text-indigo-300 leading-snug block">${escapeHtml(item.title)}</a>`
+            : `<p class="text-xs text-slate-300 leading-snug">${escapeHtml(item.title)}</p>`
+          }
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // --- Live Gemini API Call ---
+    async function runGeminiDeepAnalysis() {
+      if (!state.geminiKey) {
+        openModal('keyModal');
+        showToast('Pehle apni free Gemini API key connect kar!');
+        return;
+      }
+      const ind = state.indicators;
+      if (!ind) return;
+
+      const btn = document.getElementById('runGeminiBtn');
+      const btnText = document.getElementById('runGeminiText');
+      btn.disabled = true;
+      btnText.textContent = 'Gemini Analyzing...';
+
+      const headlines = state.news.slice(0, 5).map(n => `- ${n.title}`).join('\n');
+      const prompt = `You are a disciplined crypto technical research analyst. Analyze the following live data for ${state.symbol} (${state.timeframe} timeframe).
+
+LIVE TECHNICAL DATA:
+- Current Price: ${fmtPrice(ind.price)} (24h Change: ${ind.changePct.toFixed(2)}%)
+- EMA ${state.rules.fastEma}: ${fmtPrice(ind.fastEma)} | EMA ${state.rules.slowEma}: ${fmtPrice(ind.slowEma)}
+- RSI (14): ${ind.rsi.toFixed(1)} (User Oversold/Overbought: ${state.rules.rsiOversold}/${state.rules.rsiOverbought})
+- MACD: ${ind.macd.toFixed(4)} | Histogram: ${ind.macdHist.toFixed(4)}
+- ATR (14): ${ind.atrPct.toFixed(2)}% | Volume vs 20-avg: ${ind.volRatio.toFixed(2)}x
+- Support Levels: ${fmtPrice(ind.sr.sup1)}, ${fmtPrice(ind.sr.sup2)}
+- Resistance Levels: ${fmtPrice(ind.sr.res1)}, ${fmtPrice(ind.sr.res2)}
+- Reference Setup: Entry ${fmtPrice(ind.entry)}, SL ${fmtPrice(ind.sl)}, Target 1 ${fmtPrice(ind.tp1)} (1:${ind.rr} R:R)
+
+LATEST NEWS HEADLINES:
+${headlines || 'No headlines available'}
+
+USER CUSTOM RULES:
+${state.rules.customPrompt}
+
+Respond in clean plain text with these exact 4 short sections:
+1. VERDICT: (Start with BULLISH, BEARISH, or WAIT + 1-line reason)
+2. KEY LEVELS: (Entry zone, Stop-Loss, Target 1)
+3. INVALIDATION: (Exact condition that cancels this thesis)
+4. RISK NOTE: (1-line news/volatility risk check)`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.35, maxOutputTokens: 450 }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || 'Gemini API request failed');
+        }
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
+
+        if (/BULLISH/i.test(text.slice(0, 60))) setVerdictPill('BULLISH');
+        else if (/BEARISH/i.test(text.slice(0, 60))) setVerdictPill('BEARISH');
+        else setVerdictPill('WAIT');
+
+        document.getElementById('aiSummaryBox').innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider font-bold text-emerald-300">
+              <span>Gemini 2.5 Flash Live Verdict</span>
+              <span class="text-[10px] text-slate-400">Custom Rules Applied</span>
+            </div>
+            <div class="whitespace-pre-line text-slate-200 leading-relaxed">${escapeHtml(text)}</div>
+          </div>
+        `;
+        showToast('Gemini AI Verdict updated!');
+      } catch (err) {
+        showToast('Gemini Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Run Gemini AI Deep Verdict';
+      }
+    }
+
+    // --- Modal & Key State ---
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function syncKeyUI() {
+      const hasKey = Boolean(state.geminiKey);
+      document.getElementById('keyBtnLabel').textContent = hasKey ? 'Gemini Connected' : 'Gemini Key';
+      document.getElementById('aiEngineStatus').textContent = hasKey
+        ? 'Gemini 2.5 Flash Ready • Your Custom Rules Active'
+        : 'Instant Technical Engine • Add Gemini Key for Deep AI';
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
+    }
+
+    function syncRulesInputs() {
+      document.getElementById('fastEmaInput').value = state.rules.fastEma;
+      document.getElementById('slowEmaInput').value = state.rules.slowEma;
+      document.getElementById('rsiOversoldInput').value = state.rules.rsiOversold;
+      document.getElementById('rsiOverboughtInput').value = state.rules.rsiOverbought;
+      document.getElementById('rrRatioInput').value = state.rules.rrRatio;
+      document.getElementById('customPromptInput').value = state.rules.customPrompt;
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('coinSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.coin-btn');
+      if (!btn) return;
+      state.symbol = btn.dataset.symbol;
+      document.querySelectorAll('.coin-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        b.classList.add('bg-slate-900/80', 'text-slate-300');
+      });
+      btn.classList.add('tab-active');
+      btn.classList.remove('bg-slate-900/80', 'text-slate-300');
+      fetchMarketData();
+    });
+
+    document.getElementById('tfSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tf-btn');
+      if (!btn) return;
+      state.timeframe = btn.dataset.tf;
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        b.classList.remove('bg-slate-700', 'text-white');
+        b.classList.add('text-slate-400');
+      });
+      btn.classList.add('bg-slate-700', 'text-white');
+      btn.classList.remove('text-slate-400');
+      fetchMarketData();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      fetchMarketData();
+      fetchNews();
+    });
+
+    document.getElementById('runGeminiBtn').addEventListener('click', runGeminiDeepAnalysis);
+
+    // Key Modal
+    document.getElementById('openKeyModalBtn').addEventListener('click', () => openModal('keyModal'));
+    document.getElementById('closeKeyModalBtn').addEventListener('click', () => closeModal('keyModal'));
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('geminiKeyInput').value.trim();
+      if (!val) {
+        showToast('Please paste a valid Gemini API key.');
+        return;
+      }
+      state.geminiKey = val;
+      safeSet('tp_gemini_key', val);
+      syncKeyUI();
+      closeModal('keyModal');
+      showToast('Gemini API Key saved locally!');
+    });
+    document.getElementById('clearKeyBtn').addEventListener('click', () => {
+      state.geminiKey = '';
+      safeRemove('tp_gemini_key');
+      syncKeyUI();
+      closeModal('keyModal');
+      showToast('Gemini API Key removed.');
+    });
+
+    // Rules Modal
+    document.getElementById('openRulesBtn').addEventListener('click', () => {
+      syncRulesInputs();
+      openModal('rulesModal');
+    });
+    document.getElementById('closeRulesModalBtn').addEventListener('click', () => closeModal('rulesModal'));
+    document.getElementById('resetRulesBtn').addEventListener('click', () => {
+      state.rules = { ...DEFAULT_RULES };
+      safeSet('tp_rules', JSON.stringify(state.rules));
+      syncRulesInputs();
+      analyzeCandles();
+      showToast('Default strategy rules restored.');
+    });
+    document.getElementById('saveRulesBtn').addEventListener('click', () => {
+      const fast = Math.max(5, Math.min(100, parseInt(document.getElementById('fastEmaInput').value, 10) || 20));
+      const slow = Math.max(fast + 2, Math.min(200, parseInt(document.getElementById('slowEmaInput').value, 10) || 50));
+      const os = Math.max(10, Math.min(45, parseInt(document.getElementById('rsiOversoldInput').value, 10) || 30));
+      const ob = Math.max(55, Math.min(90, parseInt(document.getElementById('rsiOverboughtInput').value, 10) || 70));
+      const rr = Math.max(1, Math.min(5, parseFloat(document.getElementById('rrRatioInput').value) || 2.0));
+      const customPrompt = document.getElementById('customPromptInput').value.trim() || DEFAULT_RULES.customPrompt;
+
+      state.rules = { fastEma: fast, slowEma: slow, rsiOversold: os, rsiOverbought: ob, rrRatio: rr, customPrompt };
+      safeSet('tp_rules', JSON.stringify(state.rules));
+      closeModal('rulesModal');
+      analyzeCandles();
+      showToast('Tere naye strategy rules apply ho gaye!');
+    });
+
+    // Init
+    lucide.createIcons();
+    syncKeyUI();
+    syncRulesInputs();
+    fetchMarketData();
+    fetchNews();
+  </script>
+</body>
+</html>
