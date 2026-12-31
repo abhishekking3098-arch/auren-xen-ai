@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AUREN XEN" />
-  <link rel="apple-touch-icon" href="/icon-512.png" />
-  <link rel="icon" type="image/png" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/file_00000000784c71fa85c8f5796bebec63.png" />
+  <link rel="icon" type="image/png" href="/file_00000000784c71fa85c8f5796bebec63.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
@@ -157,7 +157,7 @@
           <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4"></i>
         </button>
         <button id="headerAuthBtn" type="button" class="inline-flex items-center justify-center px-3.5 h-9 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap" title="Account & Tokens">
-          <span id="headerAuthLabel">Sign In</span>
+          <span id="headerAuthLabel">Log In</span>
         </button>
         <button id="headerAvatarBtn" type="button" class="hidden w-9 h-9 rounded-full items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs border border-slate-700 transition" title="Account Menu">
           <span id="headerAvatarInitial">A</span>
@@ -1010,7 +1010,7 @@
             <div class="text-xs sm:text-sm font-bold text-white">Claim 50 Free XEN Credits</div>
             <div class="text-[11px] text-slate-300 mt-0.5">Sync your Trading Journal and XEN Credits across your Phone & Tablet.</div>
           </div>
-          <button id="profileSignInBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0 shadow-lg shadow-indigo-600/25">Sign In / Sign Up</button>
+          <button id="profileSignInBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0 shadow-lg shadow-indigo-600/25">Log In / Sign Up</button>
         </div>
 
         <!-- Logged-In Token Meter -->
@@ -1241,7 +1241,7 @@
     <div class="glass-card rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-slate-700/80">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white" id="authModalTitle">Sign In to AUREN XEN</h3>
+          <h3 class="text-base font-bold text-white" id="authModalTitle">Log In to AUREN XEN</h3>
           <p class="text-xs text-slate-400" id="authModalSub">Access your 50 Free XEN Credits &amp; Cloud Journal</p>
         </div>
         <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
@@ -1250,8 +1250,8 @@
       </div>
 
       <div id="authTabsWrap" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800">
-        <button id="authTabSignIn" type="button" class="py-2 rounded-lg text-xs font-bold tab-active transition">Sign In</button>
-        <button id="authTabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Create Account</button>
+        <button id="authTabSignIn" type="button" class="py-2 rounded-lg text-xs font-bold tab-active transition">Log In</button>
+        <button id="authTabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Sign Up (New)</button>
       </div>
 
       <!-- View 1: Sign In / Create Account -->
@@ -1278,7 +1278,7 @@
           <input id="authRefInput" type="text" maxlength="16" placeholder="e.g. XEN7A2F9" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
         <div id="authStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Sign In</button>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Log In</button>
       </form>
 
       <!-- View 2: Check Your Email (1-Click Confirmation / Reset Link) -->
@@ -1289,7 +1289,7 @@
         </div>
         <div id="otpStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
         <button id="resendOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Resend Email</button>
-        <button id="otpBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Sign In</button>
+        <button id="otpBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Log In</button>
       </div>
 
       <!-- View 3: Forgot Password Request -->
@@ -1301,7 +1301,7 @@
         </div>
         <div id="forgotStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
         <button id="sendResetBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Send Reset Link</button>
-        <button id="forgotBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Sign In</button>
+        <button id="forgotBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Log In</button>
       </div>
 
       <!-- View 4: Set New Password (After Recovery Verification) -->
@@ -1474,7 +1474,7 @@
         }
         renderDeltaClaimUI();
       } else {
-        hdrLabel.textContent = 'Sign In';
+        hdrLabel.textContent = 'Log In';
         hdrBtn.className = 'inline-flex items-center justify-center px-3.5 h-9 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap';
         if (avatarBtn) { avatarBtn.classList.add('hidden'); avatarBtn.classList.remove('inline-flex'); }
         document.getElementById('avatarDropdown').classList.add('hidden');
@@ -1500,8 +1500,19 @@
       if (!sb || !user) return;
       state.user = user;
       try {
-        const { data: prof } = await sb.from('profiles').select('id, email, tokens, plan, referral_code, referred_by').eq('id', user.id).single();
-        state.profile = prof || { id: user.id, email: user.email, tokens: 50, plan: 'free', referral_code: null, referred_by: null };
+        const { data: prof, error: profErr } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+        if (prof && !profErr) {
+          state.profile = prof;
+        } else {
+          const fallbackCode = 'XEN' + user.id.replace(/-/g, '').slice(0, 5).toUpperCase();
+          const { data: created } = await sb.from('profiles').upsert({
+            id: user.id,
+            email: user.email,
+            tokens: 50,
+            referral_code: fallbackCode
+          }, { onConflict: 'id' }).select('*').maybeSingle();
+          state.profile = created || { id: user.id, email: user.email, tokens: 50, plan: 'free', referral_code: fallbackCode, referred_by: null };
+        }
       } catch (e) {
         state.profile = { id: user.id, email: user.email, tokens: 50, plan: 'free', referral_code: null, referred_by: null };
       }
@@ -1593,6 +1604,12 @@
         state.profile.tokens = next;
         updateAuthUI();
         try {
+          const { data: remaining, error: rpcErr } = await sb.rpc('deduct_credit');
+          if (!rpcErr && typeof remaining === 'number') {
+            state.profile.tokens = remaining;
+            updateAuthUI();
+            return;
+          }
           await sb.from('profiles').update({ tokens: next }).eq('id', state.user.id);
         } catch (e) {}
       } else {
@@ -1630,9 +1647,9 @@
       state.authMode = mode;
       showAuthPanel('form');
       const isUp = mode === 'signup';
-      document.getElementById('authModalTitle').textContent = isUp ? 'Create Free Account' : 'Sign In to AUREN XEN';
-      document.getElementById('authModalSub').textContent = isUp ? 'Get 50 Free XEN Credits + Cloud Journal Sync' : 'Access your XEN Credits & Cloud Journal';
-      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Free Account (50 Credits)' : 'Sign In';
+      document.getElementById('authModalTitle').textContent = isUp ? 'Sign Up (New Account)' : 'Log In to AUREN XEN';
+      document.getElementById('authModalSub').textContent = isUp ? 'New user? Create account & get 50 Free XEN Credits' : 'Already have an account? Enter email & password';
+      document.getElementById('authSubmitBtn').textContent = isUp ? 'Sign Up & Claim 50 Credits' : 'Log In';
       const refWrap = document.getElementById('authRefWrap');
       if (refWrap) refWrap.classList.toggle('hidden', !isUp);
       const forgotBtn = document.getElementById('forgotPassBtn');
