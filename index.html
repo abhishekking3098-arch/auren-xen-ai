@@ -1017,7 +1017,7 @@
         <div id="profileTokenCard" class="hidden p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-slate-300">XEN Credits Balance</span>
-            <span class="font-extrabold font-mono text-white" id="profileTokenCount">50 / 50</span>
+            <span class="font-extrabold font-mono text-white" id="profileTokenCount">-- Credits</span>
           </div>
           <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div id="profileTokenBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 100%"></div>
@@ -1357,7 +1357,7 @@
       ws: null,
       fallbackTimer: null,
       customVerdictActive: false,
-      chatHistory: [],
+      chatHistory: (() => { try { return JSON.parse(safeGet('ax_chat_history', '[]')) || []; } catch (e) { return []; } })(),
       journal: (() => { try { return JSON.parse(safeGet('ax_journal', '[]')) || []; } catch (e) { return []; } })(),
       rules: (() => { try { const s = JSON.parse(safeGet('tp_rules', 'null')); return s ? { ...DEFAULT_RULES, ...s } : { ...DEFAULT_RULES }; } catch (e) { return { ...DEFAULT_RULES }; } })(),
       user: null,
@@ -1434,10 +1434,18 @@
       const avatarBtn = document.getElementById('headerAvatarBtn');
       const hdrBtn = document.getElementById('headerAuthBtn');
       if (state.user) {
-        const tokens = state.profile ? state.profile.tokens : 50;
+        const cacheKey = 'ax_cached_tokens_' + state.user.id;
+        let tokens = null;
+        if (state.profile && typeof state.profile.tokens === 'number') {
+          tokens = state.profile.tokens;
+          safeSet(cacheKey, String(tokens));
+        } else {
+          const cached = safeGet(cacheKey, '');
+          if (cached !== '' && !isNaN(Number(cached))) tokens = Number(cached);
+        }
         const plan = (state.profile && state.profile.plan ? state.profile.plan : 'free').toUpperCase();
         const uname = state.user.email.split('@')[0];
-        hdrLabel.textContent = `${tokens} Credits`;
+        hdrLabel.textContent = tokens !== null ? `${tokens} Credits` : '... Credits';
         hdrBtn.className = 'inline-flex items-center justify-center px-3 h-9 rounded-full text-xs font-mono font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 transition whitespace-nowrap';
         if (avatarBtn) {
           avatarBtn.classList.remove('hidden');
@@ -1453,9 +1461,10 @@
         guestCta.classList.add('hidden');
         tokenCard.classList.remove('hidden');
         signOutBtn.classList.remove('hidden');
-        const maxBase = Math.max(50, tokens);
-        document.getElementById('profileTokenCount').textContent = `${tokens} Credits`;
-        document.getElementById('profileTokenBar').style.width = `${Math.max(0, Math.min(100, (tokens / maxBase) * 100))}%`;
+        const dispTokens = tokens !== null ? tokens : 0;
+        const maxBase = Math.max(50, dispTokens);
+        document.getElementById('profileTokenCount').textContent = tokens !== null ? `${tokens} Credits` : 'Syncing...';
+        document.getElementById('profileTokenBar').style.width = `${Math.max(0, Math.min(100, (dispTokens / maxBase) * 100))}%`;
         syncBadge.textContent = 'Cloud Synced';
         syncBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         const refCodeEl = document.getElementById('profileRefCode');
@@ -2565,6 +2574,7 @@ User Rules: ${state.rules.customPrompt}`;
       if (!checkAiTokenGate()) return;
       appendChat('user', text);
       state.chatHistory.push({ role: 'User', text });
+      safeSet('ax_chat_history', JSON.stringify(state.chatHistory.slice(-30)));
 
       const btn = document.getElementById('sendChatBtn');
       btn.disabled = true;
@@ -2585,6 +2595,7 @@ Respond naturally to the user's latest message: "${text}"`;
         const reply = await callCloudAI(prompt);
         await deductAiToken();
         state.chatHistory.push({ role: 'AI', text: reply });
+        safeSet('ax_chat_history', JSON.stringify(state.chatHistory.slice(-30)));
         appendChat('ai', reply);
       } catch (err) {
         appendChat('ai', err.message);
@@ -2908,8 +2919,12 @@ Respond naturally to the user's latest message: "${text}"`;
       const btn = e.target.closest('.quick-q');
       if (btn) handleChatSubmit(btn.dataset.q);
     });
+    if (state.chatHistory.length) {
+      state.chatHistory.forEach(m => appendChat(m.role === 'User' ? 'user' : 'ai', m.text));
+    }
     document.getElementById('clearChatBtn').addEventListener('click', () => {
       state.chatHistory = [];
+      safeSet('ax_chat_history', '[]');
       document.getElementById('chatMessages').innerHTML = `<div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-xs sm:text-sm text-slate-200"><span class="font-bold text-indigo-300 block mb-1">AUREN XEN AI</span>Chat fresh kar diya bro — bol kya dekhna hai?</div>`;
     });
 
