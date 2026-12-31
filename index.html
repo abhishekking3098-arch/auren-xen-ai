@@ -65,7 +65,7 @@
     html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-700, html.light .border-slate-700\/80 {
       border-color: #cbd5e1 !important;
     }
-    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light #verifyOtpBtn, html.light #sendResetBtn, html.light #saveNewPassBtn, html.light #fsRunAiBtn, html.light #fsSendChatBtn, html.light .tab-active, html.light .bg-blue-600 {
+    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light #resendOtpBtn, html.light #sendResetBtn, html.light #saveNewPassBtn, html.light #fsRunAiBtn, html.light #fsSendChatBtn, html.light .tab-active, html.light .bg-blue-600 {
       color: #ffffff !important;
     }
     .tab-active {
@@ -448,11 +448,12 @@
                 </div>
               </div>
               <div id="aiCanvasBox" class="relative h-[360px] sm:h-[440px] w-full rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13] select-none">
-                <canvas id="candleCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                <canvas id="candleCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
                 <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 z-10 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-[10px] font-mono text-slate-200 shadow-xl"></div>
                 <div class="absolute bottom-2 left-2 z-10 flex items-center gap-1">
-                  <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">+</button>
-                  <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">-</button>
+                  <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center" title="Zoom In">+</button>
+                  <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center" title="Zoom Out">-</button>
+                  <button id="zoomResetBtn" type="button" class="px-2 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300 flex items-center justify-center" title="Reset View">Reset</button>
                 </div>
               </div>
             </div>
@@ -1223,32 +1224,26 @@
         <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Sign In</button>
       </form>
 
-      <!-- View 2: 6-Digit Email OTP Verification -->
+      <!-- View 2: Check Your Email (1-Click Confirmation / Reset Link) -->
       <div id="authOtpPanel" class="hidden space-y-3">
-        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-slate-300">
-          Enter the <strong class="text-white">6-digit code</strong> sent to <strong id="otpTargetEmail" class="text-blue-300">your email</strong> (check spam if not in inbox).
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Verification Code (OTP)</label>
-          <input id="authOtpInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-xl font-mono font-extrabold tracking-[0.35em] text-white placeholder-slate-600 focus:outline-none focus:border-blue-500" />
+        <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-white" id="otpHeadline">Check your inbox</div>
+          <p id="otpInstructions">We sent a confirmation link to <strong id="otpTargetEmail" class="text-blue-300">your email</strong>. Tap the link in your email (or spam folder) to activate your account and claim 50 Free XEN Credits.</p>
         </div>
         <div id="otpStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
-        <button id="verifyOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Verify Code</button>
-        <div class="flex items-center justify-between text-xs pt-1">
-          <button id="resendOtpBtn" type="button" class="font-semibold text-blue-400 hover:text-blue-300 transition">Resend Code</button>
-          <button id="otpBackBtn" type="button" class="text-slate-400 hover:text-white transition">← Back to Sign In</button>
-        </div>
+        <button id="resendOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Resend Email</button>
+        <button id="otpBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Sign In</button>
       </div>
 
       <!-- View 3: Forgot Password Request -->
       <div id="authForgotPanel" class="hidden space-y-3">
-        <p class="text-xs text-slate-400">Enter your registered email and we'll send a 6-digit reset code &amp; recovery link.</p>
+        <p class="text-xs text-slate-400">Enter your registered email and we'll send a secure password reset link.</p>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Registered Email Address</label>
           <input id="forgotEmailInput" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
         <div id="forgotStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
-        <button id="sendResetBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Send Reset Code</button>
+        <button id="sendResetBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Send Reset Link</button>
         <button id="forgotBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Sign In</button>
       </div>
 
@@ -1300,6 +1295,7 @@
       showEma: true,
       showLevels: true,
       visibleBars: 65,
+      panOffset: 0,
       hoverIdx: -1,
       ws: null,
       fallbackTimer: null,
@@ -1554,9 +1550,13 @@
       document.getElementById('authForgotPanel').classList.toggle('hidden', panel !== 'forgot');
       document.getElementById('authNewPassPanel').classList.toggle('hidden', panel !== 'newpass');
       if (panel === 'otp') {
-        document.getElementById('authModalTitle').textContent = 'Verify 6-Digit Code';
-        document.getElementById('authModalSub').textContent = state.otpType === 'recovery' ? 'Verify code to reset your password' : 'Verify email to unlock 50 Free XEN Credits';
-        document.getElementById('otpTargetEmail').textContent = state.otpEmail || 'your email';
+        const isRec = state.otpType === 'recovery';
+        document.getElementById('authModalTitle').textContent = isRec ? 'Reset Link Sent' : 'Verify Your Email';
+        document.getElementById('authModalSub').textContent = isRec ? 'Open your email to set a new password' : '1-click confirmation to unlock 50 Free XEN Credits';
+        document.getElementById('otpHeadline').textContent = isRec ? 'Check your email for the reset link' : 'Check your email to confirm';
+        document.getElementById('otpInstructions').innerHTML = isRec
+          ? `We sent a password reset link to <strong id="otpTargetEmail" class="text-blue-300">${escapeHtml(state.otpEmail || 'your email')}</strong>. Tap the link in your inbox (or spam) to choose a new password.`
+          : `We sent a confirmation link to <strong id="otpTargetEmail" class="text-blue-300">${escapeHtml(state.otpEmail || 'your email')}</strong>. Tap the link in your inbox (or spam) to activate your account and claim 50 Free XEN Credits.`;
         document.getElementById('otpStatusMsg').classList.add('hidden');
       } else if (panel === 'forgot') {
         document.getElementById('authModalTitle').textContent = 'Reset Password';
@@ -1575,7 +1575,7 @@
       const isUp = mode === 'signup';
       document.getElementById('authModalTitle').textContent = isUp ? 'Create Free Account' : 'Sign In to AUREN XEN';
       document.getElementById('authModalSub').textContent = isUp ? 'Get 50 Free XEN Credits + Cloud Journal Sync' : 'Access your XEN Credits & Cloud Journal';
-      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Send OTP' : 'Sign In';
+      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Free Account (50 Credits)' : 'Sign In';
       const refWrap = document.getElementById('authRefWrap');
       if (refWrap) refWrap.classList.toggle('hidden', !isUp);
       const forgotBtn = document.getElementById('forgotPassBtn');
@@ -1833,12 +1833,15 @@
       const plotW = Math.max(100, width - padLeft - padRight);
       const plotH = Math.max(100, height - padTop - padBottom);
 
-      const count = Math.min(state.visibleBars, state.candles.length);
-      const startIdx = state.candles.length - count;
-      const bars = state.candles.slice(startIdx);
-      const vwapSlice = ind.vwapArr.slice(startIdx);
-      const fastSlice = ind.fastArr.slice(startIdx);
-      const slowSlice = ind.slowArr.slice(startIdx);
+      const count = Math.min(Math.max(18, Math.round(state.visibleBars)), state.candles.length);
+      const maxPan = Math.max(0, state.candles.length - count);
+      state.panOffset = Math.max(0, Math.min(maxPan, state.panOffset));
+      const endIdx = state.candles.length - Math.round(state.panOffset);
+      const startIdx = Math.max(0, endIdx - count);
+      const bars = state.candles.slice(startIdx, endIdx);
+      const vwapSlice = ind.vwapArr.slice(startIdx, endIdx);
+      const fastSlice = ind.fastArr.slice(startIdx, endIdx);
+      const slowSlice = ind.slowArr.slice(startIdx, endIdx);
 
       let minP = Infinity, maxP = -Infinity;
       bars.forEach((c, i) => {
@@ -2708,22 +2711,116 @@ Respond naturally to the user's latest message: "${text}"`;
     document.getElementById('toggleVwapBtn').addEventListener('click', (e) => { state.showVwap = !state.showVwap; e.currentTarget.classList.toggle('opacity-40', !state.showVwap); renderCandlestickChart(); });
     document.getElementById('toggleEmaBtn').addEventListener('click', (e) => { state.showEma = !state.showEma; e.currentTarget.classList.toggle('opacity-40', !state.showEma); renderCandlestickChart(); });
     document.getElementById('toggleLevelsBtn').addEventListener('click', (e) => { state.showLevels = !state.showLevels; e.currentTarget.classList.toggle('opacity-40', !state.showLevels); renderCandlestickChart(); });
-    document.getElementById('zoomInBtn').addEventListener('click', () => { state.visibleBars = Math.max(25, state.visibleBars - 15); renderCandlestickChart(); });
-    document.getElementById('zoomOutBtn').addEventListener('click', () => { state.visibleBars = Math.min(120, state.visibleBars + 15); renderCandlestickChart(); });
+    document.getElementById('zoomInBtn').addEventListener('click', () => { state.visibleBars = Math.max(18, state.visibleBars - 12); renderCandlestickChart(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { state.visibleBars = Math.min(120, state.visibleBars + 12); renderCandlestickChart(); });
+    document.getElementById('zoomResetBtn').addEventListener('click', () => { state.visibleBars = 65; state.panOffset = 0; state.hoverIdx = -1; renderCandlestickChart(); });
 
     const canvasEl = document.getElementById('candleCanvas');
+    const chartGesture = { dragging: false, startX: 0, startPan: 0, pinching: false, pinchDist: 0, startBars: 65, lastTap: 0 };
+
     const moveCross = (cx) => {
       if (!state.candles.length) return;
       const rect = canvasEl.getBoundingClientRect();
-      const count = Math.min(state.visibleBars, state.candles.length);
+      const count = Math.min(Math.max(18, Math.round(state.visibleBars)), state.candles.length);
       const idx = Math.floor(((cx - rect.left - 10) / Math.max(100, rect.width - 80)) * count);
       state.hoverIdx = (idx >= 0 && idx < count) ? idx : -1;
       renderCandlestickChart();
     };
-    canvasEl.addEventListener('mousemove', (e) => moveCross(e.clientX));
-    canvasEl.addEventListener('mouseleave', () => { state.hoverIdx = -1; renderCandlestickChart(); });
-    canvasEl.addEventListener('touchmove', (e) => { if (e.touches[0]) moveCross(e.touches[0].clientX); }, { passive: true });
-    canvasEl.addEventListener('touchend', () => { state.hoverIdx = -1; renderCandlestickChart(); });
+
+    // Mouse wheel zoom + click-drag pan + hover crosshair
+    canvasEl.addEventListener('wheel', (e) => {
+      if (!state.candles.length) return;
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 6 : -6;
+      state.visibleBars = Math.max(18, Math.min(state.candles.length, state.visibleBars + delta));
+      renderCandlestickChart();
+    }, { passive: false });
+
+    canvasEl.addEventListener('mousedown', (e) => {
+      chartGesture.dragging = true;
+      chartGesture.startX = e.clientX;
+      chartGesture.startPan = state.panOffset;
+    });
+    window.addEventListener('mouseup', () => { chartGesture.dragging = false; });
+    canvasEl.addEventListener('mousemove', (e) => {
+      if (chartGesture.dragging && state.candles.length) {
+        const rect = canvasEl.getBoundingClientRect();
+        const plotW = Math.max(100, rect.width - 80);
+        const barsPerPx = state.visibleBars / plotW;
+        const dx = e.clientX - chartGesture.startX;
+        state.panOffset = chartGesture.startPan + dx * barsPerPx;
+        state.hoverIdx = -1;
+        renderCandlestickChart();
+      } else {
+        moveCross(e.clientX);
+      }
+    });
+    canvasEl.addEventListener('mouseleave', () => { chartGesture.dragging = false; state.hoverIdx = -1; renderCandlestickChart(); });
+    canvasEl.addEventListener('dblclick', () => { state.visibleBars = 65; state.panOffset = 0; renderCandlestickChart(); });
+
+    // Native Touch: 2-finger pinch-to-zoom, 1-finger drag-to-pan, tap crosshair, double-tap reset
+    const getPinchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+    canvasEl.addEventListener('touchstart', (e) => {
+      if (!state.candles.length) return;
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        chartGesture.pinching = true;
+        chartGesture.dragging = false;
+        chartGesture.pinchDist = Math.max(10, getPinchDist(e.touches));
+        chartGesture.startBars = state.visibleBars;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - chartGesture.lastTap < 280) {
+          state.visibleBars = 65;
+          state.panOffset = 0;
+          state.hoverIdx = -1;
+          renderCandlestickChart();
+          chartGesture.lastTap = 0;
+          return;
+        }
+        chartGesture.lastTap = now;
+        chartGesture.pinching = false;
+        chartGesture.dragging = true;
+        chartGesture.startX = e.touches[0].clientX;
+        chartGesture.startPan = state.panOffset;
+        moveCross(e.touches[0].clientX);
+      }
+    }, { passive: false });
+
+    canvasEl.addEventListener('touchmove', (e) => {
+      if (!state.candles.length) return;
+      if (e.touches.length === 2 && chartGesture.pinching) {
+        e.preventDefault();
+        const dist = Math.max(10, getPinchDist(e.touches));
+        const ratio = chartGesture.pinchDist / dist;
+        state.visibleBars = Math.max(18, Math.min(state.candles.length, chartGesture.startBars * ratio));
+        state.hoverIdx = -1;
+        renderCandlestickChart();
+      } else if (e.touches.length === 1 && chartGesture.dragging) {
+        e.preventDefault();
+        const rect = canvasEl.getBoundingClientRect();
+        const plotW = Math.max(100, rect.width - 80);
+        const barsPerPx = state.visibleBars / plotW;
+        const dx = e.touches[0].clientX - chartGesture.startX;
+        if (Math.abs(dx) > 4) {
+          state.panOffset = chartGesture.startPan + dx * barsPerPx;
+          state.hoverIdx = -1;
+          renderCandlestickChart();
+        } else {
+          moveCross(e.touches[0].clientX);
+        }
+      }
+    }, { passive: false });
+
+    canvasEl.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) chartGesture.pinching = false;
+      if (e.touches.length === 0) {
+        chartGesture.dragging = false;
+        state.hoverIdx = -1;
+        renderCandlestickChart();
+      }
+    });
     window.addEventListener('resize', () => { if (state.chartMode === 'ai') renderCandlestickChart(); });
 
     document.getElementById('runGeminiBtn').addEventListener('click', runGeminiDeepAnalysis);
@@ -2867,7 +2964,11 @@ Respond naturally to the user's latest message: "${text}"`;
         if (state.authMode === 'signup') {
           const refInput = (document.getElementById('authRefInput')?.value || '').trim().toUpperCase();
           if (refInput) safeSet('ax_pending_ref', refInput);
-          const { data, error } = await sb.auth.signUp({ email, password });
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin }
+          });
           if (error) throw error;
           if (data && data.session) {
             closeModal('authModal');
@@ -2875,9 +2976,8 @@ Respond naturally to the user's latest message: "${text}"`;
           } else {
             state.otpEmail = email;
             state.otpType = 'signup';
-            document.getElementById('authOtpInput').value = '';
             showAuthPanel('otp');
-            showToast('6-digit OTP sent to your email!');
+            showToast('Confirmation link sent to your email!');
           }
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -2888,7 +2988,7 @@ Respond naturally to the user's latest message: "${text}"`;
               state.otpType = 'signup';
               showAuthPanel('otp');
               const otpMsg = document.getElementById('otpStatusMsg');
-              otpMsg.textContent = 'Email not verified yet. Enter your 6-digit code or tap Resend Code.';
+              otpMsg.textContent = 'Email not confirmed yet. Tap the link in your inbox or click Resend Email below.';
               otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-amber-500/15 border-amber-500/35 text-amber-200';
               return;
             }
@@ -2908,42 +3008,7 @@ Respond naturally to the user's latest message: "${text}"`;
       }
     });
 
-    // Verify 6-Digit Email OTP (Signup or Password Recovery)
-    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
-      if (!sb) return;
-      const token = (document.getElementById('authOtpInput').value || '').replace(/\D/g, '').trim();
-      const otpMsg = document.getElementById('otpStatusMsg');
-      const btn = document.getElementById('verifyOtpBtn');
-      if (token.length !== 6) {
-        otpMsg.textContent = 'Please enter the exact 6-digit code from your email.';
-        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
-        return;
-      }
-      btn.disabled = true;
-      otpMsg.classList.add('hidden');
-      try {
-        const { error } = await sb.auth.verifyOtp({
-          email: state.otpEmail,
-          token,
-          type: state.otpType === 'recovery' ? 'recovery' : 'signup'
-        });
-        if (error) throw error;
-        if (state.otpType === 'recovery') {
-          showAuthPanel('newpass');
-          showToast('Code verified! Set your new password.');
-        } else {
-          closeModal('authModal');
-          showToast('Email verified! 50 Free XEN Credits unlocked.');
-        }
-      } catch (err) {
-        otpMsg.textContent = err.message || 'Invalid or expired code. Tap Resend Code.';
-        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // Resend 6-Digit OTP
+    // Resend Verification / Reset Email
     document.getElementById('resendOtpBtn').addEventListener('click', async () => {
       if (!sb || !state.otpEmail) return;
       const btn = document.getElementById('resendOtpBtn');
@@ -2957,7 +3022,7 @@ Respond naturally to the user's latest message: "${text}"`;
           const { error } = await sb.auth.resend({ type: 'signup', email: state.otpEmail });
           if (error) throw error;
         }
-        otpMsg.textContent = 'New 6-digit code sent! Check your inbox or spam folder.';
+        otpMsg.textContent = 'Email sent again! Check your inbox or spam folder.';
         otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
       } catch (err) {
         otpMsg.textContent = err.message || 'Could not resend code. Wait 60 seconds and try again.';
@@ -2985,9 +3050,8 @@ Respond naturally to the user's latest message: "${text}"`;
         if (error) throw error;
         state.otpEmail = email;
         state.otpType = 'recovery';
-        document.getElementById('authOtpInput').value = '';
         showAuthPanel('otp');
-        showToast('Reset code sent to your email!');
+        showToast('Password reset link sent to your email!');
       } catch (err) {
         fMsg.textContent = err.message || 'Could not send reset code.';
         fMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
