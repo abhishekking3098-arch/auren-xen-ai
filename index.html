@@ -65,7 +65,7 @@
     html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-700, html.light .border-slate-700\/80 {
       border-color: #cbd5e1 !important;
     }
-    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light .tab-active, html.light .bg-blue-600 {
+    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light #verifyOtpBtn, html.light #sendResetBtn, html.light #saveNewPassBtn, html.light #fsRunAiBtn, html.light #fsSendChatBtn, html.light .tab-active, html.light .bg-blue-600 {
       color: #ffffff !important;
     }
     .tab-active {
@@ -85,6 +85,25 @@
       display: flex !important;
       flex-direction: column !important;
       background: var(--bg-page) !important;
+    }
+    .chart-fullscreen #chartSplitBody {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      min-height: 0 !important;
+    }
+    @media (min-width: 768px) {
+      .chart-fullscreen #chartSplitBody {
+        flex-direction: row !important;
+      }
+    }
+    .chart-fullscreen #chartPaneWrap {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+      min-width: 0 !important;
     }
     .chart-fullscreen #tvWidgetWrap,
     .chart-fullscreen #aiChartWrap {
@@ -385,11 +404,18 @@
         </div>
       </div>
 
-      <!-- Interactive Pro Chart (Clean Toolbar + True Fullscreen Mode) -->
+      <!-- Interactive Pro Chart (Clean Toolbar + True Fullscreen Split-Screen AI Desk) -->
       <div id="chartCard" class="glass-card rounded-2xl p-2.5 sm:p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-          <span class="text-xs font-semibold text-slate-400 font-mono" id="chartCleanTitle">BINANCE:BTCUSDT</span>
-          <div class="flex items-center gap-1.5">
+        <div class="flex items-center justify-between gap-2 mb-2 px-0.5 shrink-0">
+          <span class="text-xs font-semibold text-slate-400 font-mono truncate" id="chartCleanTitle">BINANCE:BTCUSDT</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="fsChartModeBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Switch Pro Chart / Auto AI Levels">
+              <span id="fsChartModeLabel">AI Levels</span>
+            </button>
+            <button id="fsAiToggleBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 transition" title="Toggle Side AI Desk">
+              <i data-lucide="panel-right" class="w-3.5 h-3.5"></i>
+              <span id="fsAiToggleLabel">Hide AI</span>
+            </button>
             <button id="fullscreenChartBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Full Screen Chart">
               <i id="fsOpenIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
               <i id="fsCloseIcon" data-lucide="minimize-2" class="w-3.5 h-3.5 hidden"></i>
@@ -398,35 +424,91 @@
           </div>
         </div>
 
-        <!-- Mode 1: Real TradingView Advanced Chart -->
-        <div id="tvWidgetWrap" class="w-full">
-          <div id="tvAdvancedChart" class="w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13]"></div>
-        </div>
+        <div id="chartSplitBody" class="w-full">
+          <div id="chartPaneWrap" class="w-full min-w-0">
+            <!-- Mode 1: Real TradingView Advanced Chart -->
+            <div id="tvWidgetWrap" class="w-full">
+              <div id="tvAdvancedChart" class="w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13]"></div>
+            </div>
 
-        <!-- Mode 2: Custom AI Auto-Drawn Levels Candlestick Chart -->
-        <div id="aiChartWrap" class="hidden w-full">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div class="flex flex-wrap items-center gap-3 text-[10px] font-medium text-slate-300">
-              <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>VWAP</span>
-              <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legendFastEma">EMA 20</span></span>
-              <span class="flex items-center gap-1 text-purple-300"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span id="legendSlowEma">EMA 50</span></span>
-              <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>R1 / SL</span>
-              <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>S1 / TP1</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="toggleVwapBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">VWAP</button>
-              <button id="toggleEmaBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">EMAs</button>
-              <button id="toggleLevelsBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">Auto Lines</button>
+            <!-- Mode 2: Custom AI Auto-Drawn Levels Candlestick Chart -->
+            <div id="aiChartWrap" class="hidden w-full">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-3 text-[10px] font-medium text-slate-300">
+                  <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>VWAP</span>
+                  <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legendFastEma">EMA 20</span></span>
+                  <span class="flex items-center gap-1 text-purple-300"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span id="legendSlowEma">EMA 50</span></span>
+                  <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>R1 / SL</span>
+                  <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>S1 / TP1</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="toggleVwapBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">VWAP</button>
+                  <button id="toggleEmaBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35">EMAs</button>
+                  <button id="toggleLevelsBtn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35">Auto Lines</button>
+                </div>
+              </div>
+              <div id="aiCanvasBox" class="relative h-[360px] sm:h-[440px] w-full rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13] select-none">
+                <canvas id="candleCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 z-10 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-[10px] font-mono text-slate-200 shadow-xl"></div>
+                <div class="absolute bottom-2 left-2 z-10 flex items-center gap-1">
+                  <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">+</button>
+                  <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">-</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="aiCanvasBox" class="relative h-[360px] sm:h-[440px] w-full rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13] select-none">
-            <canvas id="candleCanvas" class="w-full h-full block cursor-crosshair"></canvas>
-            <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 z-10 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-[10px] font-mono text-slate-200 shadow-xl"></div>
-            <div class="absolute bottom-2 left-2 z-10 flex items-center gap-1">
-              <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">+</button>
-              <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center">-</button>
+
+          <!-- Fullscreen Side-by-Side Live AI Desk Panel -->
+          <aside id="fsAiSidebar" class="hidden flex-col w-full md:w-[340px] lg:w-[380px] h-[44vh] md:h-auto shrink-0 rounded-xl border border-slate-800 bg-slate-950/95 p-3 gap-2.5 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-extrabold tracking-wide uppercase text-white">XEN AI Desk</span>
+                <span id="fsVerdictPill" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">WAIT</span>
+              </div>
+              <button id="fsAiCloseBtn" type="button" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition" title="Hide AI Panel">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
             </div>
-          </div>
+
+            <!-- Live Auto Key Levels Strip -->
+            <div class="grid grid-cols-3 gap-1.5 text-center shrink-0">
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[9px] font-bold uppercase text-rose-400">STOP</div>
+                <div id="fsSl" class="text-[11px] font-mono font-bold text-rose-300 mt-0.5">--</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[9px] font-bold uppercase text-slate-400">ENTRY</div>
+                <div id="fsEntry" class="text-[11px] font-mono font-bold text-white mt-0.5">--</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[9px] font-bold uppercase text-emerald-400">TARGET</div>
+                <div id="fsTp" class="text-[11px] font-mono font-bold text-emerald-300 mt-0.5">--</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1 shrink-0">
+              <span>S1: <strong id="fsS1" class="text-emerald-300">--</strong></span>
+              <span>R1: <strong id="fsR1" class="text-rose-300">--</strong></span>
+              <span>RSI: <strong id="fsRsi" class="text-white">--</strong></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 shrink-0">
+              <button id="fsSwitchAiLevelsBtn" type="button" class="py-2 px-2 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-indigo-500/35 transition">Auto-Draw Lines</button>
+              <button id="fsRunAiBtn" type="button" class="py-2 px-2 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-500 text-white transition">AI Verdict (1 Cr)</button>
+            </div>
+
+            <!-- Side Copilot Chat Thread -->
+            <div id="fsChatMessages" class="flex-1 min-h-0 overflow-y-auto scrollbar-thin space-y-2 pr-1 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 leading-relaxed">
+                Ask anything about <strong class="text-white">this live chart</strong> — levels, trend, risk, or entry timing (1 credit per AI reply).
+              </div>
+            </div>
+
+            <form id="fsChatForm" class="flex items-center gap-1.5 shrink-0 pt-1 border-t border-slate-800">
+              <input id="fsChatInput" type="text" placeholder="Ask AI about this chart..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+              <button id="fsSendChatBtn" type="submit" class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0">Send</button>
+            </form>
+          </aside>
         </div>
       </div>
 
@@ -1096,40 +1178,93 @@
     </div>
   </div>
 
-  <!-- Supabase Auth Modal (Sign In / Create Account) -->
+  <!-- Supabase Pro Auth Modal (Sign In, Sign Up, 6-Digit Email OTP, Password Reset) -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="glass-card rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-slate-700/80">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-white" id="authModalTitle">Sign In to AUREN XEN</h3>
-          <p class="text-xs text-slate-400" id="authModalSub">Access your 50 Free XEN Credits & Cloud Journal</p>
+          <p class="text-xs text-slate-400" id="authModalSub">Access your 50 Free XEN Credits &amp; Cloud Journal</p>
         </div>
         <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800">
+      <div id="authTabsWrap" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800">
         <button id="authTabSignIn" type="button" class="py-2 rounded-lg text-xs font-bold tab-active transition">Sign In</button>
         <button id="authTabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Create Account</button>
       </div>
 
+      <!-- View 1: Sign In / Create Account -->
       <form id="authForm" class="space-y-3">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
-          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Password (min 6 characters)</label>
-          <input id="authPassInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-300">Password (min 6 characters)</label>
+            <button id="forgotPassBtn" type="button" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition">Forgot password?</button>
+          </div>
+          <div class="relative">
+            <input id="authPassInput" type="password" required minlength="6" placeholder="••••••••" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+            <button id="toggleAuthPassBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white transition" title="Show or hide password">
+              <i id="authEyeShow" data-lucide="eye" class="w-4 h-4"></i>
+              <i id="authEyeHide" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+            </button>
+          </div>
         </div>
         <div id="authRefWrap" class="hidden">
           <label class="block text-xs font-medium text-slate-300 mb-1">Referral Code <span class="text-slate-500">(Optional · +20 Bonus Credits)</span></label>
-          <input id="authRefInput" type="text" maxlength="16" placeholder="e.g. XEN7A2F9" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <input id="authRefInput" type="text" maxlength="16" placeholder="e.g. XEN7A2F9" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-blue-500" />
         </div>
         <div id="authStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
         <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Sign In</button>
       </form>
+
+      <!-- View 2: 6-Digit Email OTP Verification -->
+      <div id="authOtpPanel" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-slate-300">
+          Enter the <strong class="text-white">6-digit code</strong> sent to <strong id="otpTargetEmail" class="text-blue-300">your email</strong> (check spam if not in inbox).
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">6-Digit Verification Code (OTP)</label>
+          <input id="authOtpInput" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-center text-xl font-mono font-extrabold tracking-[0.35em] text-white placeholder-slate-600 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="otpStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
+        <button id="verifyOtpBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Verify Code</button>
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button id="resendOtpBtn" type="button" class="font-semibold text-blue-400 hover:text-blue-300 transition">Resend Code</button>
+          <button id="otpBackBtn" type="button" class="text-slate-400 hover:text-white transition">← Back to Sign In</button>
+        </div>
+      </div>
+
+      <!-- View 3: Forgot Password Request -->
+      <div id="authForgotPanel" class="hidden space-y-3">
+        <p class="text-xs text-slate-400">Enter your registered email and we'll send a 6-digit reset code &amp; recovery link.</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Registered Email Address</label>
+          <input id="forgotEmailInput" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="forgotStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
+        <button id="sendResetBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Send Reset Code</button>
+        <button id="forgotBackBtn" type="button" class="w-full text-center text-xs text-slate-400 hover:text-white transition">← Back to Sign In</button>
+      </div>
+
+      <!-- View 4: Set New Password (After Recovery Verification) -->
+      <div id="authNewPassPanel" class="hidden space-y-3">
+        <p class="text-xs text-slate-400">Verified! Choose a strong new password (minimum 6 characters).</p>
+        <div class="relative">
+          <input id="newPassInput" type="password" minlength="6" placeholder="New password" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <button id="toggleNewPassBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white transition" title="Show or hide password">
+            <i id="newPassEyeShow" data-lucide="eye" class="w-4 h-4"></i>
+            <i id="newPassEyeHide" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+          </button>
+        </div>
+        <div id="newPassStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
+        <button id="saveNewPassBtn" type="button" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Update Password</button>
+      </div>
     </div>
   </div>
 
@@ -1149,6 +1284,9 @@
       activeTab: 'analyze',
       chartMode: 'tv',
       chartExpanded: false,
+      fsAiOpen: true,
+      otpEmail: '',
+      otpType: 'signup',
       symbol: 'BTCUSDT',
       rwaChart: null,
       timeframe: '1h',
@@ -1359,7 +1497,12 @@
         } else {
           updateAuthUI();
         }
-        sb.auth.onAuthStateChange(async (_event, session) => {
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            showAuthPanel('newpass');
+            openModal('authModal');
+            return;
+          }
           if (session && session.user) {
             await loadUserCloudData(session.user);
           } else {
@@ -1404,14 +1547,39 @@
       }
     }
 
+    function showAuthPanel(panel) {
+      document.getElementById('authTabsWrap').classList.toggle('hidden', panel !== 'form');
+      document.getElementById('authForm').classList.toggle('hidden', panel !== 'form');
+      document.getElementById('authOtpPanel').classList.toggle('hidden', panel !== 'otp');
+      document.getElementById('authForgotPanel').classList.toggle('hidden', panel !== 'forgot');
+      document.getElementById('authNewPassPanel').classList.toggle('hidden', panel !== 'newpass');
+      if (panel === 'otp') {
+        document.getElementById('authModalTitle').textContent = 'Verify 6-Digit Code';
+        document.getElementById('authModalSub').textContent = state.otpType === 'recovery' ? 'Verify code to reset your password' : 'Verify email to unlock 50 Free XEN Credits';
+        document.getElementById('otpTargetEmail').textContent = state.otpEmail || 'your email';
+        document.getElementById('otpStatusMsg').classList.add('hidden');
+      } else if (panel === 'forgot') {
+        document.getElementById('authModalTitle').textContent = 'Reset Password';
+        document.getElementById('authModalSub').textContent = 'Recover your AUREN XEN account';
+        document.getElementById('forgotStatusMsg').classList.add('hidden');
+      } else if (panel === 'newpass') {
+        document.getElementById('authModalTitle').textContent = 'Set New Password';
+        document.getElementById('authModalSub').textContent = 'Choose a new password for your account';
+        document.getElementById('newPassStatusMsg').classList.add('hidden');
+      }
+    }
+
     function setAuthMode(mode) {
       state.authMode = mode;
+      showAuthPanel('form');
       const isUp = mode === 'signup';
       document.getElementById('authModalTitle').textContent = isUp ? 'Create Free Account' : 'Sign In to AUREN XEN';
       document.getElementById('authModalSub').textContent = isUp ? 'Get 50 Free XEN Credits + Cloud Journal Sync' : 'Access your XEN Credits & Cloud Journal';
-      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Claim 50 Credits' : 'Sign In';
+      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Send OTP' : 'Sign In';
       const refWrap = document.getElementById('authRefWrap');
       if (refWrap) refWrap.classList.toggle('hidden', !isUp);
+      const forgotBtn = document.getElementById('forgotPassBtn');
+      if (forgotBtn) forgotBtn.classList.toggle('hidden', isUp);
       document.getElementById('authTabSignIn').className = `py-2 rounded-lg text-xs font-bold transition ${!isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
       document.getElementById('authTabSignUp').className = `py-2 rounded-lg text-xs font-bold transition ${isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
       const msg = document.getElementById('authStatusMsg');
@@ -2109,6 +2277,25 @@
         const lb = document.getElementById('landVerdictBadge');
         lb.textContent = ind.bias === 'BULLISH' ? '↗ LONG' : ind.bias === 'BEARISH' ? '↘ SHORT' : '⏸ WAIT';
       }
+      const fsSl = document.getElementById('fsSl');
+      if (fsSl) {
+        fsSl.textContent = fmtPrice(ind.sl);
+        document.getElementById('fsEntry').textContent = fmtPrice(ind.entry);
+        document.getElementById('fsTp').textContent = fmtPrice(ind.tp1);
+        document.getElementById('fsS1').textContent = fmtPrice(ind.s1);
+        document.getElementById('fsR1').textContent = fmtPrice(ind.r1);
+        document.getElementById('fsRsi').textContent = ind.rsi.toFixed(1);
+        const fsPill = document.getElementById('fsVerdictPill');
+        if (fsPill) {
+          const vLabel = ind.bias === 'BULLISH' ? 'LONG' : ind.bias === 'BEARISH' ? 'SHORT' : 'WAIT';
+          fsPill.textContent = vLabel;
+          fsPill.className = vLabel === 'LONG'
+            ? 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : vLabel === 'SHORT'
+              ? 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/15 text-rose-300 border border-rose-500/30'
+              : 'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+      }
 
       // Radar Mood & Market-in-One-Minute Sync
       const moodLabel = ind.score >= 65 ? 'Bullish' : ind.score <= 35 ? 'Fearful' : 'Neutral';
@@ -2409,16 +2596,100 @@ Respond naturally to the user's latest message: "${text}"`;
       if (btn) setChartMode(btn.dataset.mode);
     });
 
-    document.getElementById('fullscreenChartBtn').addEventListener('click', () => {
-      state.chartExpanded = !state.chartExpanded;
+    function syncFullscreenLayout() {
       const card = document.getElementById('chartCard');
+      const sidebar = document.getElementById('fsAiSidebar');
+      const aiToggle = document.getElementById('fsAiToggleBtn');
+      const aiToggleLabel = document.getElementById('fsAiToggleLabel');
+      const modeBtn = document.getElementById('fsChartModeBtn');
+      const modeLabel = document.getElementById('fsChartModeLabel');
       card.classList.toggle('chart-fullscreen', state.chartExpanded);
       document.body.classList.toggle('overflow-hidden', state.chartExpanded);
       document.getElementById('fsOpenIcon').classList.toggle('hidden', state.chartExpanded);
       document.getElementById('fsCloseIcon').classList.toggle('hidden', !state.chartExpanded);
       document.getElementById('fullscreenBtnLabel').textContent = state.chartExpanded ? 'Exit' : 'Full Screen';
-      if (state.chartMode === 'ai') setTimeout(renderCandlestickChart, 60);
-      else setTimeout(loadTradingViewWidget, 60);
+      if (aiToggle) aiToggle.classList.toggle('hidden', !state.chartExpanded);
+      if (modeBtn) modeBtn.classList.toggle('hidden', !state.chartExpanded);
+      if (modeLabel) modeLabel.textContent = state.chartMode === 'tv' ? 'AI Levels' : 'Pro Chart';
+      const showSide = state.chartExpanded && state.fsAiOpen;
+      if (sidebar) {
+        sidebar.classList.toggle('hidden', !showSide);
+        sidebar.classList.toggle('flex', showSide);
+      }
+      if (aiToggleLabel) aiToggleLabel.textContent = state.fsAiOpen ? 'Hide AI' : 'AI Desk';
+      if (state.chartMode === 'ai') setTimeout(renderCandlestickChart, 70);
+      else setTimeout(loadTradingViewWidget, 70);
+    }
+
+    document.getElementById('fullscreenChartBtn').addEventListener('click', () => {
+      state.chartExpanded = !state.chartExpanded;
+      syncFullscreenLayout();
+    });
+
+    document.getElementById('fsAiToggleBtn').addEventListener('click', () => {
+      state.fsAiOpen = !state.fsAiOpen;
+      syncFullscreenLayout();
+    });
+
+    document.getElementById('fsAiCloseBtn').addEventListener('click', () => {
+      state.fsAiOpen = false;
+      syncFullscreenLayout();
+    });
+
+    document.getElementById('fsChartModeBtn').addEventListener('click', () => {
+      setChartMode(state.chartMode === 'tv' ? 'ai' : 'tv');
+      syncFullscreenLayout();
+    });
+
+    document.getElementById('fsSwitchAiLevelsBtn').addEventListener('click', () => {
+      state.rwaChart = null;
+      setChartMode('ai');
+      syncFullscreenLayout();
+      showToast('Auto Support, Resistance, Entry, SL & Target lines drawn!');
+    });
+
+    document.getElementById('fsRunAiBtn').addEventListener('click', async () => {
+      if (!checkAiTokenGate()) return;
+      const btn = document.getElementById('fsRunAiBtn');
+      const box = document.getElementById('fsChatMessages');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing...';
+      try {
+        const prompt = `Give a sharp, concise 4-line trading desk read for ${state.symbol} (${state.timeframe}) with current bias, key entry/SL/target levels, and main risk.`;
+        const reply = await callGeminiProxy(prompt);
+        await deductAiToken();
+        box.innerHTML += `<div class="p-2.5 rounded-xl bg-blue-600/15 border border-blue-500/35 text-slate-100 leading-relaxed whitespace-pre-wrap"><div class="text-[10px] font-bold uppercase text-blue-400 mb-1">XEN AI Verdict · ${state.symbol}</div>${escapeHtml(reply)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      } catch (e) {
+        showToast(e.message || 'AI Verdict unavailable right now.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'AI Verdict (1 Cr)';
+      }
+    });
+
+    document.getElementById('fsChatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('fsChatInput');
+      const q = (input.value || '').trim();
+      if (!q) return;
+      if (!checkAiTokenGate()) return;
+      const box = document.getElementById('fsChatMessages');
+      const btn = document.getElementById('fsSendChatBtn');
+      input.value = '';
+      box.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-800/90 text-white ml-6">${escapeHtml(q)}</div>`;
+      box.scrollTop = box.scrollHeight;
+      btn.disabled = true;
+      try {
+        const reply = await callGeminiProxy(q);
+        await deductAiToken();
+        box.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 mr-4 whitespace-pre-wrap leading-relaxed">${escapeHtml(reply)}</div>`;
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {
+        box.innerHTML += `<div class="p-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px]">${escapeHtml(err.message || 'Could not reach AI.')}</div>`;
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -2558,6 +2829,31 @@ Respond naturally to the user's latest message: "${text}"`;
     document.getElementById('authTabSignIn').addEventListener('click', () => setAuthMode('signin'));
     document.getElementById('authTabSignUp').addEventListener('click', () => setAuthMode('signup'));
 
+    // Password Show/Hide Eye Toggles
+    document.getElementById('toggleAuthPassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('authPassInput');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      document.getElementById('authEyeShow').classList.toggle('hidden', show);
+      document.getElementById('authEyeHide').classList.toggle('hidden', !show);
+    });
+    document.getElementById('toggleNewPassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newPassInput');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      document.getElementById('newPassEyeShow').classList.toggle('hidden', show);
+      document.getElementById('newPassEyeHide').classList.toggle('hidden', !show);
+    });
+
+    // Forgot Password & OTP Navigation
+    document.getElementById('forgotPassBtn').addEventListener('click', () => {
+      const curEmail = document.getElementById('authEmailInput').value.trim();
+      if (curEmail) document.getElementById('forgotEmailInput').value = curEmail;
+      showAuthPanel('forgot');
+    });
+    document.getElementById('forgotBackBtn').addEventListener('click', () => setAuthMode('signin'));
+    document.getElementById('otpBackBtn').addEventListener('click', () => setAuthMode('signin'));
+
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!sb) { showToast('Auth runs on your live Vercel link.'); return; }
@@ -2577,18 +2873,150 @@ Respond naturally to the user's latest message: "${text}"`;
             closeModal('authModal');
             showToast('Welcome! 50 Free XEN Credits credited.');
           } else {
-            msg.textContent = 'Account created! Check your email inbox (or spam) to confirm, then Sign In.';
-            msg.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
+            state.otpEmail = email;
+            state.otpType = 'signup';
+            document.getElementById('authOtpInput').value = '';
+            showAuthPanel('otp');
+            showToast('6-digit OTP sent to your email!');
           }
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
+          if (error) {
+            const low = (error.message || '').toLowerCase();
+            if (low.includes('email not confirmed')) {
+              state.otpEmail = email;
+              state.otpType = 'signup';
+              showAuthPanel('otp');
+              const otpMsg = document.getElementById('otpStatusMsg');
+              otpMsg.textContent = 'Email not verified yet. Enter your 6-digit code or tap Resend Code.';
+              otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-amber-500/15 border-amber-500/35 text-amber-200';
+              return;
+            }
+            if (low.includes('invalid login credentials')) {
+              throw new Error('Incorrect email or password. Double-check or tap "Forgot password?" above.');
+            }
+            throw error;
+          }
           closeModal('authModal');
           showToast('Signed in! Cloud sync active.');
         }
       } catch (err) {
         msg.textContent = err.message || 'Authentication failed.';
         msg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Verify 6-Digit Email OTP (Signup or Password Recovery)
+    document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+      if (!sb) return;
+      const token = (document.getElementById('authOtpInput').value || '').replace(/\D/g, '').trim();
+      const otpMsg = document.getElementById('otpStatusMsg');
+      const btn = document.getElementById('verifyOtpBtn');
+      if (token.length !== 6) {
+        otpMsg.textContent = 'Please enter the exact 6-digit code from your email.';
+        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+        return;
+      }
+      btn.disabled = true;
+      otpMsg.classList.add('hidden');
+      try {
+        const { error } = await sb.auth.verifyOtp({
+          email: state.otpEmail,
+          token,
+          type: state.otpType === 'recovery' ? 'recovery' : 'signup'
+        });
+        if (error) throw error;
+        if (state.otpType === 'recovery') {
+          showAuthPanel('newpass');
+          showToast('Code verified! Set your new password.');
+        } else {
+          closeModal('authModal');
+          showToast('Email verified! 50 Free XEN Credits unlocked.');
+        }
+      } catch (err) {
+        otpMsg.textContent = err.message || 'Invalid or expired code. Tap Resend Code.';
+        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Resend 6-Digit OTP
+    document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+      if (!sb || !state.otpEmail) return;
+      const btn = document.getElementById('resendOtpBtn');
+      const otpMsg = document.getElementById('otpStatusMsg');
+      btn.disabled = true;
+      try {
+        if (state.otpType === 'recovery') {
+          const { error } = await sb.auth.resetPasswordForEmail(state.otpEmail, { redirectTo: window.location.origin });
+          if (error) throw error;
+        } else {
+          const { error } = await sb.auth.resend({ type: 'signup', email: state.otpEmail });
+          if (error) throw error;
+        }
+        otpMsg.textContent = 'New 6-digit code sent! Check your inbox or spam folder.';
+        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
+      } catch (err) {
+        otpMsg.textContent = err.message || 'Could not resend code. Wait 60 seconds and try again.';
+        otpMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        setTimeout(() => { btn.disabled = false; }, 15000);
+      }
+    });
+
+    // Send Password Reset Code
+    document.getElementById('sendResetBtn').addEventListener('click', async () => {
+      if (!sb) return;
+      const email = (document.getElementById('forgotEmailInput').value || '').trim();
+      const fMsg = document.getElementById('forgotStatusMsg');
+      const btn = document.getElementById('sendResetBtn');
+      if (!email) {
+        fMsg.textContent = 'Enter your registered email address.';
+        fMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+        return;
+      }
+      btn.disabled = true;
+      fMsg.classList.add('hidden');
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        if (error) throw error;
+        state.otpEmail = email;
+        state.otpType = 'recovery';
+        document.getElementById('authOtpInput').value = '';
+        showAuthPanel('otp');
+        showToast('Reset code sent to your email!');
+      } catch (err) {
+        fMsg.textContent = err.message || 'Could not send reset code.';
+        fMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Save New Password
+    document.getElementById('saveNewPassBtn').addEventListener('click', async () => {
+      if (!sb) return;
+      const pwd = document.getElementById('newPassInput').value;
+      const nMsg = document.getElementById('newPassStatusMsg');
+      const btn = document.getElementById('saveNewPassBtn');
+      if (pwd.length < 6) {
+        nMsg.textContent = 'Password must be at least 6 characters.';
+        nMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const { error } = await sb.auth.updateUser({ password: pwd });
+        if (error) throw error;
+        document.getElementById('newPassInput').value = '';
+        closeModal('authModal');
+        showToast('Password updated! You are signed in.');
+      } catch (err) {
+        nMsg.textContent = err.message || 'Could not update password.';
+        nMsg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
       } finally {
         btn.disabled = false;
       }
