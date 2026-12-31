@@ -72,7 +72,7 @@
     html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-700, html.light .border-slate-700\/80 {
       border-color: #cbd5e1 !important;
     }
-    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light #resendOtpBtn, html.light #sendResetBtn, html.light #saveNewPassBtn, html.light #fsRunAiBtn, html.light #fsSendChatBtn, html.light .tab-active, html.light .bg-blue-600 {
+    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light #resendOtpBtn, html.light #sendResetBtn, html.light #saveNewPassBtn, html.light #fsRunAiBtn, html.light #fsSendChatBtn, html.light #tgTestBtn, html.light #tgSendSetupBtn, html.light #tgAddAlertBtn, html.light .tab-active, html.light .bg-blue-600 {
       color: #ffffff !important;
     }
     .tab-active {
@@ -915,6 +915,48 @@
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Trend & VWAP aligned</label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Stop-loss defined</label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Risk ≤ 2% capital</label>
+        </div>
+      </div>
+
+      <!-- Live Telegram Setup & Price Alerts -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5 border-sky-500/30">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">Live Telegram Setup Alerts</h3>
+            <p class="text-[11px] text-slate-400">Push live setups &amp; automatic price triggers directly to your Telegram bot</p>
+          </div>
+          <span id="tgStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">Ready</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="tgChatIdInput" type="text" inputmode="numeric" placeholder="Your Telegram Chat ID (get from @userinfobot)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="tgTestBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">Test Bot</button>
+            <button id="tgSendSetupBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Send Live Setup</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">First tap <strong class="text-slate-200">/start</strong> inside your AUREN XEN Telegram bot, then paste your numeric Chat ID from <strong class="text-sky-300">@userinfobot</strong>.</p>
+
+        <!-- Price Trigger Builder -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Auto Price Trigger (Active While App Open)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="tgAlertCoin" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <option value="BTCUSDT">BTC / USDT</option>
+              <option value="ETHUSDT">ETH / USDT</option>
+              <option value="SOLUSDT">SOL / USDT</option>
+              <option value="BNBUSDT">BNB / USDT</option>
+              <option value="XRPUSDT">XRP / USDT</option>
+              <option value="PAXGUSDT">GOLD (PAXG)</option>
+            </select>
+            <select id="tgAlertDir" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <option value="above">Price Above ≥</option>
+              <option value="below">Price Below ≤</option>
+            </select>
+            <input id="tgAlertPriceInput" type="number" step="any" placeholder="Target price ($)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            <button id="tgAddAlertBtn" type="button" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Add Alert</button>
+          </div>
+          <div id="tgAlertList" class="space-y-1.5"></div>
         </div>
       </div>
 
@@ -3442,6 +3484,148 @@ ${buildMarketContext()}`;
         }
       });
     }
+
+    // Live Telegram Setup Alerts Engine (/api/telegram)
+    const tgState = {
+      chatId: safeGet('ax_tg_chat_id', ''),
+      alerts: (() => { try { return JSON.parse(safeGet('ax_tg_alerts', '[]')) || []; } catch (e) { return []; } })()
+    };
+    const tgChatInp = document.getElementById('tgChatIdInput');
+    if (tgChatInp) {
+      tgChatInp.value = tgState.chatId;
+      tgChatInp.addEventListener('input', () => {
+        tgState.chatId = tgChatInp.value.trim();
+        safeSet('ax_tg_chat_id', tgState.chatId);
+      });
+    }
+
+    async function sendTelegramAlert(text) {
+      const chatId = (tgChatInp ? tgChatInp.value : tgState.chatId).trim();
+      if (!chatId) {
+        showToast('Paste your numeric Telegram Chat ID first.');
+        return false;
+      }
+      safeSet('ax_tg_chat_id', chatId);
+      const res = await fetch('/api/telegram', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chatId, text })
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('Telegram alerts run on your live Vercel link.');
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Telegram send failed.');
+      const badge = document.getElementById('tgStatusBadge');
+      if (badge) {
+        badge.textContent = 'Connected ✓';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+      }
+      return true;
+    }
+
+    function renderTgAlerts() {
+      const list = document.getElementById('tgAlertList');
+      if (!list) return;
+      if (!tgState.alerts.length) {
+        list.innerHTML = '<div class="text-[11px] text-slate-500">No active price alerts yet.</div>';
+        return;
+      }
+      list.innerHTML = tgState.alerts.map((a, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-white">${a.symbol === 'PAXGUSDT' ? 'GOLD' : a.symbol.replace('USDT', '')}</span>
+            <span class="text-slate-400">${a.dir === 'above' ? '≥' : '≤'}</span>
+            <span class="font-mono font-bold text-sky-300">${fmtPrice(a.price)}</span>
+            ${a.triggered ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">SENT ✓</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">WATCHING</span>'}
+          </div>
+          <button type="button" data-del-tg="${idx}" class="text-[11px] text-slate-400 hover:text-rose-400 px-1.5">✕</button>
+        </div>
+      `).join('');
+    }
+    renderTgAlerts();
+
+    document.getElementById('tgAlertList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-tg]');
+      if (!btn) return;
+      tgState.alerts.splice(Number(btn.dataset.delTg), 1);
+      safeSet('ax_tg_alerts', JSON.stringify(tgState.alerts));
+      renderTgAlerts();
+    });
+
+    document.getElementById('tgTestBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('tgTestBtn');
+      btn.disabled = true;
+      try {
+        const ok = await sendTelegramAlert('<b>AUREN XEN AI</b>\n✅ Telegram Alerts connected! Think Beyond the Hype.');
+        if (ok) showToast('Test alert sent! Check your Telegram.');
+      } catch (err) {
+        showToast(err.message || 'Could not send test alert.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('tgSendSetupBtn').addEventListener('click', async () => {
+      const ind = state.indicators;
+      if (!ind) { showToast('Wait for live chart data to load.'); return; }
+      const btn = document.getElementById('tgSendSetupBtn');
+      btn.disabled = true;
+      try {
+        const label = state.symbol === 'PAXGUSDT' ? 'GOLD (PAXG)' : state.symbol.replace('USDT', '/USDT');
+        const bias = ind.bias === 'BULLISH' ? 'LONG' : ind.bias === 'BEARISH' ? 'SHORT' : 'WAIT';
+        const msg = `<b>AUREN XEN DESK · ${label} (${state.timeframe.toUpperCase()})</b>\n`
+          + `Bias: <b>${bias}</b> | Price: <code>${fmtPrice(ind.price)}</code>\n`
+          + `Entry: <code>${fmtPrice(ind.entry)}</code>\n`
+          + `Stop: <code>${fmtPrice(ind.sl)}</code> | Target: <code>${fmtPrice(ind.tp1)}</code>\n`
+          + `S1: <code>${fmtPrice(ind.s1)}</code> | R1: <code>${fmtPrice(ind.r1)}</code> | RSI: <b>${ind.rsi.toFixed(1)}</b>\n`
+          + `<i>Research only — manage risk independently.</i>`;
+        const ok = await sendTelegramAlert(msg);
+        if (ok) showToast(`${label} live setup sent to Telegram!`);
+      } catch (err) {
+        showToast(err.message || 'Could not send setup.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('tgAddAlertBtn').addEventListener('click', () => {
+      const symbol = document.getElementById('tgAlertCoin').value;
+      const dir = document.getElementById('tgAlertDir').value;
+      const price = parseFloat(document.getElementById('tgAlertPriceInput').value);
+      if (!price || price <= 0) { showToast('Enter a valid target price.'); return; }
+      tgState.alerts.unshift({ symbol, dir, price, triggered: false });
+      safeSet('ax_tg_alerts', JSON.stringify(tgState.alerts));
+      document.getElementById('tgAlertPriceInput').value = '';
+      renderTgAlerts();
+      showToast('Live price alert added!');
+    });
+
+    setInterval(async () => {
+      if (!tgState.alerts.length) return;
+      let changed = false;
+      for (const a of tgState.alerts) {
+        if (a.triggered) continue;
+        const liveP = (a.symbol === state.symbol && state.indicators)
+          ? state.indicators.price
+          : (state.allTickers[a.symbol] ? parseFloat(state.allTickers[a.symbol].lastPrice) : null);
+        if (!liveP || isNaN(liveP)) continue;
+        const hit = (a.dir === 'above' && liveP >= a.price) || (a.dir === 'below' && liveP <= a.price);
+        if (hit) {
+          a.triggered = true;
+          changed = true;
+          const label = a.symbol === 'PAXGUSDT' ? 'GOLD (PAXG)' : a.symbol.replace('USDT', '/USDT');
+          try {
+            await sendTelegramAlert(`<b>🔔 AUREN XEN PRICE ALERT</b>\n<b>${label}</b> hit <code>${fmtPrice(liveP)}</code> (${a.dir === 'above' ? '≥' : '≤'} ${fmtPrice(a.price)})!`);
+          } catch (e) {}
+        }
+      }
+      if (changed) {
+        safeSet('ax_tg_alerts', JSON.stringify(tgState.alerts));
+        renderTgAlerts();
+      }
+    }, 5000);
 
     initSupabaseSession();
     startEarthGlobeLoop();
