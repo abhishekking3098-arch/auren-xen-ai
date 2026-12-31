@@ -4,9 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AUREN XEN — AI Trading Intelligence</title>
+  <title>AUREN XEN — AI Trading Intelligence v2</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,24 +15,26 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #05070b;
       color: #e2e8f0;
-      background-image: radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.08), transparent 42%), radial-gradient(circle at 85% 10%, rgba(148, 163, 184, 0.05), transparent 36%);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.09), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.06), transparent 38%);
     }
     .glass-card {
-      background: rgba(12, 16, 26, 0.84);
-      border: 1px solid rgba(71, 85, 105, 0.35);
+      background: rgba(12, 16, 26, 0.86);
+      border: 1px solid rgba(71, 85, 105, 0.36);
       backdrop-filter: blur(12px);
     }
     .tab-active {
       background: linear-gradient(135deg, #2563eb, #4f46e5);
       color: #ffffff;
-      border-color: rgba(99, 102, 241, 0.6);
+      border-color: rgba(99, 102, 241, 0.65);
     }
     .scrollbar-thin::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .scrollbar-thin::-webkit-scrollbar-track {
-      background: #0f172a;
+      background: #0b1120;
     }
     .scrollbar-thin::-webkit-scrollbar-thumb {
       background: #334155;
@@ -41,41 +42,42 @@
     }
     @keyframes pulse-dot {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+      50% { opacity: 0.3; }
     }
     .live-dot {
-      animation: pulse-dot 1.8s infinite;
+      animation: pulse-dot 1.6s infinite;
     }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#05070b]/92 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACAAIADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAABQABAwQGAgcI/8QANxAAAQMCBAQEBAQFBQAAAAAAAQACAwQRBRIhMRNBUXEGImGBMqGxwSNCYpEUFTNS0TRjcuHw/8QAFwEBAQEBAAAAAAAAAAAAAAAAAAECA//EAB8RAQEAAgIDAQEBAAAAAAAAAAABAhESMQMhUUEEE//aAAwDAQACEQMRAD8A+Vo/jHdXnM02UMdK7MNFffCeioHSi1m23TObbRTGIvqg3orJpLjZAMeFwiT6EkbKrLTFnJNKgG6IwxnhXVOOElwRmnpi6LZIgLOLPKiRCtpS0kqlIzKoOE6eydrblByd0y6eLErlAkkk5QaMU4BGityUmg05KbhC+yvmDMxptyC2tZmmgzYnK3pf7ImKQdFXo4j/AD+dltPN9kd/h9NlEC3UgDb2Q6spx0WikiszZCKxvmRQ6Gl+E25o3TU1o9lVjj8kZ6uIRumiHC25IVm8Viyg6ILVNs4BaPG2WBQCtFpGhSiAN8oUjGeYJw3yjupQzhtD3aA7eqorTtsSoFJNJxHX2HRRqVDgJO3XTNSEztz3UG6AsirGXhZpu0IW0XR2CK9PEf0ra1kqJl/GFS0/2u+gWq4GmizUGWHxrVOkc1jAw3c42A8oR+TxBhNPfPXwacmuzfRSIirGZGHugVX8fVWa/wAUYfKMsAnl10yx2HzQs4gaqYDgOjBGhcQiiDWWggPV5+iOUjPwrHog9rU1Oerz9EfoY7tGmlkiM34gblCzVbrOFq/E7Mov+oLK1LXPqg1oJcToBzUqpaaBrxxJP6bN/U9FXrakyPPIDkrdQ8QwMgBGYC7rdUKeblavqIZMkksDphyuBScuU/JBvWC9ghtc6qnq6mJ9ZUNZEQGRtlytAsCNB3RWnabhCPEsRixR4GmeON5/Yj7LcnsqhLT0jHXJMrjqbknX3UZdGBZkTR3C7iYIy98gByfkdfV3IfddiWnY7PGxwLRdufXMf+lv0G4UjXESBjA21yW3Db8tOa6bfMxzblokte3IjRVS9xblvcXzW9VYiq520hg48gg4rHmPN5SQd7e6zSWDz9KKlP8AufZaPDm3YgFS22F0h58a3yR/C9QD1WQD8WsDYgbcx9Vk2uDKqR55NAHubH5XWx8YtvSuPRwPzWIldaSa55D6pO1c1LgNXEZ3uLjY7DoqS7lfnfcCwGi4Ut2hJJJKBJ+SZOBfmAg9OpKXzh1tBr3QvxewwV1JOG6vp3WPQtdv7ZlpaGHMABvyCo+OaOaKmwmoponzSNllYGtFzq0Hb2K3ErDjj1QY0BzwNrC/zTmjkYQJHMjvpdzgrrqDHao2mHCDRoZ5hZo7D/CkZ4bt/qcQc79MLLD9z/hW5Lr6GllKwHNO51v7G2H7lcipiyPihizueALm7i3W9xbQFFxhOHQaiEyEfmlcXX9tkixuUsY0RttrlbZTZoTrnxswqj87biovvyy7q3SY3RUjTeRzzvZjVDSeCqjEaVlRLWRUoe0FgAzOdfa40t7FDcZ8F4rhV5A01lNuJYgTbu3cLl/pN6273wZzHlr058RY/BiDTFGwtaTuXXPyWZnZxA5zdz0Uz2HonpqWapqGQwAmR5sLfXstWfu3OWdaC0lcxOCKGrkFOSYQ7KHHmRufdU0Zs1dEkkkiEkkkg1b/ABLXPFuNIB0a7KPkqpxqpidxcwu25u4ZvqoW0100lE9zSAND1Ti1cq0eGV0eLUxmjAbK0fjRg7fqHp9FYdCXi9zccuqxVLPVYNVsqYHWcw7EaOHMEdF6dgVXRY3QtqqVrWn4ZGfmY7ofstSkoH/Lat4yxxA+rtApIcDlaw8eRjiRs0Gy1EzKekj4lRNHCwfmkcGj5rO4n4zwinJjpS+tl5CIafuftdBm7VUNfK7Fal0Tfyvka5/a1iLBabC/FEeHQOfVYjFVRt8sfDkJdb1BAIWWxTEcQx1gjdSRU8QNxdxzf+9kNGDzjUytHYLnl45k7eP+i4dNV4hxHAK9sdRDHapkcS8tOUEeo6qvNUNwPCX/AMHEDNUgB0jtSARew9FnXYPMdTK0nsjOKPdFhlPfUtiaPeyWaxmJM+WVyA2zQmjeJGNdJYhvIg9fVU5aeWENL2EBwuD1TDe5RB73T0zQTpyW8Ztxyuw1K2l1M+zBbdROcTommXKSSSg1LIwFOALWso2N1U4atKgkp45NHNCgpqesw2Z8uGVr6V0gyutzCv5RzTW6KAfJhclVKJayrnqX887ibq3FSRQi0cbWdgu3TRs3cL9BqoZcQijFzYerjZS2RZjanDAmeGt+Igd0LnxyNujS5/8Ax0Coy4vO8nhhsYPTU/upyv4upO6NSysYCdfdVsZxqnqaVlPCyQZWgXcALoRTySSTh73OeWgnUqKdxdIblXW5unLXSWmAc4+TP7bJ55jsCe1k7fwYALWc7VVnOzFa6jBi4uNymSSWQkkkkGwaQ0XJAHqmdVRgaEu7BZ+TFXE3ZGAerjcqtLVzy/FI63QaBN1v0PT4oyO4LmNPe5VCbGSdGhz+5sEKSU19Tl8WZMQqJLjNlHRqrlxcbkkn1TJJJpLbeySSSVRPDO6BpyNab/ET9E0URqpg1tm33udAkcoaBa/cruIMbA4uB8x07LU+DmqJ4hHIbKBdOAvo665UoSSSSgSdJMg//9k=" alt="AUREN XEN" class="w-9 h-9 rounded-xl object-cover border border-slate-600/70 shrink-0 shadow-lg shadow-black/50" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm sm:text-base font-extrabold tracking-[0.14em] uppercase text-white whitespace-nowrap">AUREN XEN</h1>
-            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-slate-800/90 text-indigo-300 border border-indigo-400/30">AI v1</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">AI v2</span>
           </div>
           <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400 truncate">Trading Intelligence</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="dataSourceBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-          <span id="dataSourceText">Connecting...</span>
-        </span>
+        <button id="autoSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 transition" title="Toggle 5-second live auto-refresh">
+          <span id="autoSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+          <span id="dataSourceText" class="hidden md:inline">Live 5s</span>
+          <span id="autoSyncShort" class="md:hidden">5s</span>
+        </button>
         <button id="openRulesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">My Rules</span>
         </button>
-        <button id="openKeyModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-md shadow-indigo-600/20">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span id="keyBtnLabel">Gemini Key</span>
-        </button>
+        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600/20 text-indigo-200 border border-indigo-500/35">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-300"></i>
+          <span>Cloud AI</span>
+        </span>
       </div>
     </div>
   </header>
@@ -106,72 +108,99 @@
       </div>
     </section>
 
-    <!-- Live Ticker Header & Key KPI Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-      <div class="col-span-2 lg:col-span-1 glass-card rounded-2xl p-4">
-        <div class="flex items-center justify-between">
+    <!-- Live Ticker Header & Key KPI Strip (6 metrics including VWAP & Structure) -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="col-span-2 md:col-span-1 glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
           <span class="text-xs font-medium text-slate-400" id="activePairLabel">BTC / USDT</span>
-          <span id="priceChangeBadge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+          <span id="priceChangeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
         </div>
-        <div class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white" id="livePrice">$--</div>
-        <div class="mt-1 text-[11px] text-slate-400" id="highLowLabel">24h H: -- | L: --</div>
+        <div class="mt-2 text-2xl font-extrabold tracking-tight text-white font-mono" id="livePrice">$--</div>
+        <div class="mt-1 text-[10px] text-slate-400 truncate" id="highLowLabel">24h H: -- | L: --</div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <div class="flex items-center justify-between">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-medium text-slate-400">VWAP</span>
+          <span id="vwapBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-lg sm:text-xl font-bold text-white font-mono" id="vwapValue">--</div>
+        <div class="mt-1 text-[10px] text-slate-400 truncate" id="vwapDistLabel">Dist: --</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-medium text-slate-400">Structure</span>
+          <span id="structureBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+        </div>
+        <div class="mt-2 text-base sm:text-lg font-bold text-white truncate" id="structureValue">--</div>
+        <div class="mt-1 text-[10px] text-slate-400 truncate" id="structureEventLabel">Signal: --</div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
           <span class="text-xs font-medium text-slate-400">RSI (14)</span>
-          <span id="rsiBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+          <span id="rsiBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
         </div>
-        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="rsiValue">--</div>
-        <div class="mt-1 text-[11px] text-slate-400" id="rsiRuleLabel">Zone: 30 / 70</div>
+        <div class="mt-2 text-lg sm:text-xl font-bold text-white font-mono" id="rsiValue">--</div>
+        <div class="mt-1 text-[10px] text-slate-400" id="rsiRuleLabel">Zone: 30 / 70</div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <div class="flex items-center justify-between">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
           <span class="text-xs font-medium text-slate-400" id="emaHeaderLabel">EMA 20 / 50</span>
-          <span id="emaBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+          <span id="emaBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
         </div>
-        <div class="mt-2 text-lg sm:text-xl font-bold text-white" id="emaValues">--</div>
-        <div class="mt-1 text-[11px] text-slate-400" id="emaSlopeLabel">Trend structure</div>
+        <div class="mt-2 text-lg sm:text-xl font-bold text-white font-mono" id="emaValues">--</div>
+        <div class="mt-1 text-[10px] text-slate-400 truncate" id="emaSlopeLabel">Slow: --</div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">MACD (12,26,9)</span>
-          <span id="macdBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-medium text-slate-400">MACD & Vol</span>
+          <span id="macdBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
         </div>
-        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="macdValue">--</div>
-        <div class="mt-1 text-[11px] text-slate-400" id="macdHistLabel">Histogram: --</div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-400">ATR (14) & Vol</span>
-          <span id="volBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
-        </div>
-        <div class="mt-2 text-xl sm:text-2xl font-bold text-white" id="atrValue">--</div>
-        <div class="mt-1 text-[11px] text-slate-400" id="volRatioLabel">Vol vs Avg: --</div>
+        <div class="mt-2 text-lg sm:text-xl font-bold text-white font-mono" id="atrValue">--</div>
+        <div class="mt-1 text-[10px] text-slate-400 truncate" id="volRatioLabel">Vol: -- | ATR</div>
       </div>
     </section>
 
-    <!-- Main 2-Column Content: Chart + AI Verdict -->
+    <!-- Main 2-Column Content: Candlestick Chart + AI Copilot Chat -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left: Price & EMA Chart + Support/Resistance & Trade Setup -->
+      <!-- Left: TradingView Candlestick Chart + Auto-Drawn Levels -->
       <div class="lg:col-span-7 space-y-5">
         <div class="glass-card rounded-2xl p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-sm sm:text-base font-bold text-white">Price Action & EMA Overlay</h2>
-              <p class="text-xs text-slate-400" id="chartSubtitle">Last 80 candles with dynamic Support & Resistance</p>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-bold text-white">Live Candlestick Chart</h2>
+                <span id="lastUpdatedBadge" class="text-[10px] font-mono text-slate-400">Syncing...</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Auto-drawn S/R, Setup Levels, VWAP & EMAs • Pinch/scroll to zoom</p>
             </div>
-            <div class="flex items-center gap-3 text-[11px] font-medium">
-              <span class="flex items-center gap-1 text-blue-400"><span class="w-2.5 h-0.5 bg-blue-400 inline-block"></span>Close</span>
-              <span class="flex items-center gap-1 text-amber-400"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legendFastEma">EMA 20</span></span>
-              <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span id="legendSlowEma">EMA 50</span></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="toggleVwapBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 transition">VWAP</button>
+              <button id="toggleEmaBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 transition">EMAs</button>
+              <button id="toggleLevelsBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/35 transition">Auto Lines</button>
             </div>
           </div>
-          <div class="relative h-72 sm:h-80 w-full">
-            <canvas id="priceChart"></canvas>
+
+          <!-- Legend Strip -->
+          <div class="flex flex-wrap items-center gap-3 text-[10px] font-medium mb-2.5 text-slate-300">
+            <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>VWAP</span>
+            <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span id="legendFastEma">EMA 20</span></span>
+            <span class="flex items-center gap-1 text-purple-300"><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span id="legendSlowEma">EMA 50</span></span>
+            <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-0.5 bg-rose-400 inline-block"></span>Res / SL</span>
+            <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>Sup / Target</span>
+          </div>
+
+          <div id="tvChartContainer" class="relative h-80 sm:h-96 w-full rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13] select-none">
+            <canvas id="candleCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+            <div id="chartTooltip" class="hidden pointer-events-none absolute top-2 left-2 z-10 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700/80 text-[10px] font-mono text-slate-200 shadow-xl"></div>
+            <div class="absolute bottom-2 left-2 z-10 flex items-center gap-1">
+              <button id="zoomInBtn" type="button" class="w-6 h-6 rounded-md bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center" title="Zoom In">+</button>
+              <button id="zoomOutBtn" type="button" class="w-6 h-6 rounded-md bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center" title="Zoom Out">-</button>
+            </div>
           </div>
         </div>
 
@@ -232,24 +261,25 @@
         </div>
       </div>
 
-      <!-- Right: Gemini AI Verdict & Copilot + Live News -->
+      <!-- Right: AI Verdict + Interactive AI Chat Copilot + Live News -->
       <div class="lg:col-span-5 space-y-5">
-        <div class="glass-card rounded-2xl p-4 sm:p-5 border-indigo-500/30">
+        <!-- AI Verdict & Interactive Copilot Card -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border-indigo-500/35">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center">
                 <i data-lucide="sparkles" class="w-4 h-4 text-indigo-300"></i>
               </div>
               <div>
-                <h2 class="text-sm sm:text-base font-bold text-white">AI Verdict & Copilot</h2>
-                <p class="text-[11px] text-slate-400" id="aiEngineStatus">Instant Technical Engine • Add Gemini Key for Deep AI</p>
+                <h2 class="text-sm sm:text-base font-bold text-white">AUREN XEN AI Copilot</h2>
+                <p class="text-[11px] text-slate-400" id="aiEngineStatus">AUREN XEN Cloud AI • Live Candlesticks & Structure</p>
               </div>
             </div>
             <span id="verdictPill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30">WAIT</span>
           </div>
 
           <!-- Confluence Score Bar -->
-          <div class="mb-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="mb-3.5 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
             <div class="flex items-center justify-between text-xs mb-1.5">
               <span class="text-slate-400 font-medium">Technical Confluence Score</span>
               <span class="font-bold text-white" id="confluenceScoreText">-- / 100</span>
@@ -259,20 +289,50 @@
             </div>
           </div>
 
-          <!-- AI Analysis Body -->
-          <div id="aiSummaryBox" class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-900/60 border border-slate-800/90 rounded-xl p-3.5 max-h-72 overflow-y-auto scrollbar-thin">
+          <!-- 1-Click Deep Verdict Button -->
+          <button id="runGeminiBtn" type="button" class="w-full mb-3.5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span id="runGeminiText">Run Gemini AI Deep Verdict</span>
+          </button>
+
+          <!-- Auto Summary / Deep Verdict Box -->
+          <div id="aiSummaryBox" class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-900/65 border border-slate-800/90 rounded-xl p-3.5 max-h-56 overflow-y-auto scrollbar-thin mb-3.5">
             <p class="text-slate-400">Loading technical analysis...</p>
           </div>
 
-          <div class="mt-4 flex flex-wrap items-center gap-2">
-            <button id="runGeminiBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">
-              <i data-lucide="wand-2" class="w-4 h-4"></i>
-              <span id="runGeminiText">Run Gemini AI Deep Verdict</span>
-            </button>
+          <!-- Interactive AI Chat Copilot Section -->
+          <div class="border-t border-slate-800 pt-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                Ask AUREN XEN AI
+              </span>
+              <button id="clearChatBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-200 transition">Clear Chat</button>
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div id="quickPrompts" class="flex flex-wrap gap-1.5 mb-2.5">
+              <button type="button" data-q="Is a pullback entry safe right now based on VWAP and structure?" class="quick-q px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">Pullback safe?</button>
+              <button type="button" data-q="Where should I place a tight stop-loss and invalidation level?" class="quick-q px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">Tight SL level?</button>
+              <button type="button" data-q="Explain current Market Structure (HH/HL, BOS/CHoCH) and VWAP bias in Hinglish." class="quick-q px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">Structure + VWAP</button>
+            </div>
+
+            <!-- Chat Messages Feed -->
+            <div id="chatMessages" class="space-y-2.5 max-h-52 overflow-y-auto scrollbar-thin mb-2.5 pr-1">
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
+                <span class="font-bold text-indigo-300">AUREN XEN AI:</span> Ask me anything about the live chart, VWAP, Market Structure, or setup invalidation. I read the live candles automatically.
+              </div>
+            </div>
+
+            <!-- Chat Input Form -->
+            <form id="chatForm" class="flex items-center gap-2">
+              <input id="chatInput" type="text" placeholder="Ask about entry, SL, structure, news..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <button id="sendChatBtn" type="submit" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0 inline-flex items-center gap-1">
+                <span>Send</span>
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              </button>
+            </form>
           </div>
-          <p id="aiHintNote" class="mt-2 text-[11px] text-slate-400">
-            Connect your free Google AI Studio key via "Gemini Key" above to run live AI-powered synthesis.
-          </p>
         </div>
 
         <!-- Live Market News Feed -->
@@ -284,7 +344,7 @@
             </div>
             <span class="text-[11px] text-slate-400" id="newsCountLabel">Fetching...</span>
           </div>
-          <div id="newsContainer" class="space-y-2.5 max-h-64 overflow-y-auto scrollbar-thin pr-1">
+          <div id="newsContainer" class="space-y-2.5 max-h-56 overflow-y-auto scrollbar-thin pr-1">
             <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400">
               Loading latest headlines...
             </div>
@@ -298,40 +358,14 @@
       <p>
         <strong class="text-slate-300">Disclaimer:</strong> AUREN XEN AI is a personal market research & educational analysis platform. It does not provide SEBI-registered investment advice, buy/sell tips, or guaranteed returns. Always manage risk and verify levels independently.
       </p>
-      <span class="text-slate-500 shrink-0 tracking-wider uppercase text-[10px]">AUREN XEN • Phase 1 MVP</span>
+      <span class="text-slate-500 shrink-0 tracking-wider uppercase text-[10px]">AUREN XEN • AI v2 Terminal</span>
     </footer>
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/40 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/40 text-xs sm:text-sm font-medium text-white shadow-2xl max-w-sm"></div>
 
-  <!-- Gemini API Key Modal -->
-  <div id="keyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md glass-card rounded-2xl p-5 space-y-4 border-indigo-500/40">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="key-round" class="w-5 h-5 text-indigo-400"></i>
-          <h3 class="text-base font-bold text-white">Connect Free Gemini API Key</h3>
-        </div>
-        <button id="closeKeyModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Paste your Google AI Studio API key below. It is stored locally in your browser only and is never sent to any third-party server.
-      </p>
-      <div>
-        <label for="geminiKeyInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Gemini API Key</label>
-        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-      </div>
-      <div class="flex items-center justify-between gap-2 pt-1">
-        <button id="clearKeyBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 transition">Remove Key</button>
-        <button id="saveKeyBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">Save & Connect</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Custom Strategy & AI Rules Modal ("Apna Control") -->
+  <!-- Custom Strategy & AI Rules Modal -->
   <div id="rulesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg glass-card rounded-2xl p-5 space-y-4 border-indigo-500/40 max-h-[90vh] overflow-y-auto scrollbar-thin">
       <div class="flex items-center justify-between">
@@ -370,7 +404,7 @@
       </div>
       <div>
         <label for="customPromptInput" class="block text-xs font-semibold text-slate-300 mb-1">Custom AI Instructions (System Prompt)</label>
-        <textarea id="customPromptInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">Hinglish mein crisp summary de. Strict capital protection follow kar — agar trend unclear ho ya risk-reward weak ho toh seedha WAIT bol.</textarea>
+        <textarea id="customPromptInput" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-indigo-500">Hinglish mein crisp summary de. Strict capital protection follow kar — VWAP aur Market Structure (HH/HL, BOS/CHoCH) check karke agar setup weak ho toh seedha WAIT bol.</textarea>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
         <button id="resetRulesBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset Defaults</button>
@@ -385,19 +419,10 @@
       try {
         const val = localStorage.getItem(key);
         return val !== null ? val : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
     function safeSet(key, val) {
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
-    }
-    function safeRemove(key) {
-      try {
-        localStorage.removeItem(key);
-      } catch (e) {}
+      try { localStorage.setItem(key, val); } catch (e) {}
     }
 
     // --- App State ---
@@ -407,7 +432,7 @@
       rsiOversold: 30,
       rsiOverbought: 70,
       rrRatio: 2.0,
-      customPrompt: 'Hinglish mein crisp summary de. Strict capital protection follow kar — agar trend unclear ho ya risk-reward weak ho toh seedha WAIT bol.'
+      customPrompt: 'Hinglish mein crisp summary de. Strict capital protection follow kar — VWAP aur Market Structure (HH/HL, BOS/CHoCH) check karke agar setup weak ho toh seedha WAIT bol.'
     };
 
     const state = {
@@ -418,16 +443,21 @@
       news: [],
       indicators: null,
       dataSource: 'Connecting...',
-      geminiKey: safeGet('tp_gemini_key', ''),
+      isLiveFeed: false,
+      autoSync: true,
+      syncTimer: null,
+      showVwap: true,
+      showEma: true,
+      showLevels: true,
+      chatHistory: [],
       rules: (() => {
         try {
           const saved = JSON.parse(safeGet('tp_rules', 'null'));
           return saved ? { ...DEFAULT_RULES, ...saved } : { ...DEFAULT_RULES };
-        } catch (e) {
-          return { ...DEFAULT_RULES };
-        }
+        } catch (e) { return { ...DEFAULT_RULES }; }
       })(),
-      chartInstance: null
+      visibleBars: 65,
+      hoverIdx: -1
     };
 
     const BASE_PRICES = {
@@ -447,23 +477,28 @@
       return '$' + num.toFixed(4);
     }
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
-    // --- Technical Indicator Math ---
+    // --- Technical Indicators & Market Structure ---
     function calcEMA(values, period) {
       const k = 2 / (period + 1);
       const ema = [];
       let prev = values[0];
       for (let i = 0; i < values.length; i++) {
-        if (i === 0) {
-          ema.push(prev);
-        } else {
+        if (i === 0) ema.push(prev);
+        else {
           prev = values[i] * k + prev * (1 - k);
           ema.push(prev);
         }
@@ -471,10 +506,21 @@
       return ema;
     }
 
+    function calcVWAP(candles) {
+      let cumPV = 0;
+      let cumVol = 0;
+      return candles.map(c => {
+        const tp = (c.high + c.low + c.close) / 3;
+        const vol = Math.max(c.volume, 0.0001);
+        cumPV += tp * vol;
+        cumVol += vol;
+        return cumPV / cumVol;
+      });
+    }
+
     function calcRSI(closes, period = 14) {
       if (closes.length <= period) return 50;
-      let gains = 0;
-      let losses = 0;
+      let gains = 0, losses = 0;
       for (let i = 1; i <= period; i++) {
         const diff = closes[i] - closes[i - 1];
         if (diff >= 0) gains += diff;
@@ -484,14 +530,11 @@
       let avgLoss = losses / period;
       for (let i = period + 1; i < closes.length; i++) {
         const diff = closes[i] - closes[i - 1];
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? -diff : 0;
-        avgGain = (avgGain * (period - 1) + gain) / period;
-        avgLoss = (avgLoss * (period - 1) + loss) / period;
+        avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+        avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
       }
       if (avgLoss === 0) return 100;
-      const rs = avgGain / avgLoss;
-      return 100 - (100 / (1 + rs));
+      return 100 - (100 / (1 + avgGain / avgLoss));
     }
 
     function calcMACD(closes) {
@@ -499,10 +542,8 @@
       const ema26 = calcEMA(closes, 26);
       const macdLine = closes.map((_, i) => ema12[i] - ema26[i]);
       const signalLine = calcEMA(macdLine, 9);
-      const lastIdx = closes.length - 1;
-      const macd = macdLine[lastIdx];
-      const signal = signalLine[lastIdx];
-      return { macd, signal, hist: macd - signal };
+      const last = closes.length - 1;
+      return { macd: macdLine[last], signal: signalLine[last], hist: macdLine[last] - signalLine[last] };
     }
 
     function calcATR(candles, period = 14) {
@@ -511,29 +552,66 @@
       for (let i = 1; i < candles.length; i++) {
         const c = candles[i];
         const prevClose = candles[i - 1].close;
-        const tr = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
-        trs.push(tr);
+        trs.push(Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose)));
       }
       const slice = trs.slice(-period);
       return slice.reduce((a, b) => a + b, 0) / Math.max(slice.length, 1);
     }
 
+    function detectMarketStructure(candles) {
+      const swingHighs = [];
+      const swingLows = [];
+      const lb = 3;
+      for (let i = lb; i < candles.length - lb; i++) {
+        let isHigh = true, isLow = true;
+        for (let j = i - lb; j <= i + lb; j++) {
+          if (j === i) continue;
+          if (candles[j].high >= candles[i].high) isHigh = false;
+          if (candles[j].low <= candles[i].low) isLow = false;
+        }
+        if (isHigh) swingHighs.push({ idx: i, price: candles[i].high });
+        if (isLow) swingLows.push({ idx: i, price: candles[i].low });
+      }
+
+      const lastClose = candles[candles.length - 1].close;
+      const sh1 = swingHighs[swingHighs.length - 1];
+      const sh2 = swingHighs[swingHighs.length - 2];
+      const sl1 = swingLows[swingLows.length - 1];
+      const sl2 = swingLows[swingLows.length - 2];
+
+      let trend = 'Ranging';
+      let tag = 'Neutral';
+      let event = 'Inside Range';
+
+      if (sh1 && sh2 && sl1 && sl2) {
+        const hh = sh1.price > sh2.price;
+        const hl = sl1.price > sl2.price;
+        const lh = sh1.price < sh2.price;
+        const ll = sl1.price < sl2.price;
+
+        if (hh && hl) { trend = 'HH + HL'; tag = 'Bullish'; }
+        else if (lh && ll) { trend = 'LH + LL'; tag = 'Bearish'; }
+        else { trend = 'Mixed / Range'; tag = 'Range'; }
+
+        if (lastClose > sh1.price) {
+          event = (tag === 'Bearish') ? 'Bullish CHoCH' : 'Bullish BOS';
+        } else if (lastClose < sl1.price) {
+          event = (tag === 'Bullish') ? 'Bearish CHoCH' : 'Bearish BOS';
+        }
+      }
+      return { trend, tag, event, lastSwingHigh: sh1 ? sh1.price : lastClose * 1.01, lastSwingLow: sl1 ? sl1.price : lastClose * 0.99 };
+    }
+
     function calcSupportResistance(candles) {
-      const recent = candles.slice(-60);
+      const recent = candles.slice(-70);
       const highs = recent.map(c => c.high).sort((a, b) => b - a);
       const lows = recent.map(c => c.low).sort((a, b) => a - b);
       const lastPrice = candles[candles.length - 1].close;
-
-      const res2 = highs[0];
-      const res1 = highs[Math.min(8, highs.length - 1)];
-      const sup1 = lows[Math.min(8, lows.length - 1)];
-      const sup2 = lows[0];
-
       return {
-        res2: Math.max(res2, lastPrice * 1.015),
-        res1: Math.max(res1, lastPrice * 1.005),
-        sup1: Math.min(sup1, lastPrice * 0.995),
-        sup2: Math.min(sup2, lastPrice * 0.985)
+        res2: Math.max(highs[0], lastPrice * 1.015),
+        res1: Math.max(highs[Math.min(10, highs.length - 1)], lastPrice * 1.005),
+        sup1: Math.min(lows[Math.min(10, lows.length - 1)], lastPrice * 0.995),
+        sup2: Math.min(lows[0], lastPrice * 0.985)
       };
     }
 
@@ -547,28 +625,37 @@
 
       const fastArr = calcEMA(closes, state.rules.fastEma);
       const slowArr = calcEMA(closes, state.rules.slowEma);
+      const vwapArr = calcVWAP(candles);
       const fastEma = fastArr[fastArr.length - 1];
       const slowEma = slowArr[slowArr.length - 1];
+      const vwap = vwapArr[vwapArr.length - 1];
+      const vwapDistPct = vwap > 0 ? ((last.close - vwap) / vwap) * 100 : 0;
+
       const rsi = calcRSI(closes, 14);
       const macdObj = calcMACD(closes);
       const atr = calcATR(candles, 14);
       const atrPct = last.close > 0 ? (atr / last.close) * 100 : 0;
+
+      // Use last CLOSED candle for accurate volume ratio
       const closedVols = volumes.length > 2 ? volumes.slice(-21, -1) : volumes;
       const lastClosedVol = volumes.length > 1 ? volumes[volumes.length - 2] : last.volume;
       const avgVol = closedVols.reduce((a, b) => a + b, 0) / Math.max(closedVols.length, 1);
       const volRatio = avgVol > 0 ? lastClosedVol / avgVol : 1;
+
+      const structure = detectMarketStructure(candles);
       const sr = calcSupportResistance(candles);
 
       // Confluence Scoring (0-100)
       let score = 50;
-      if (fastEma > slowEma) score += 15; else score -= 15;
-      if (last.close > fastEma) score += 10; else score -= 10;
-      if (macdObj.hist > 0) score += 10; else score -= 10;
-      if (rsi <= state.rules.rsiOversold) score += 12;
-      else if (rsi >= state.rules.rsiOverbought) score -= 12;
-      else if (rsi > 52) score += 5;
-      else if (rsi < 48) score -= 5;
-      if (volRatio > 1.25) score += (last.close >= last.open ? 5 : -5);
+      if (fastEma > slowEma) score += 12; else score -= 12;
+      if (last.close > vwap) score += 10; else score -= 10;
+      if (structure.tag === 'Bullish') score += 10;
+      else if (structure.tag === 'Bearish') score -= 10;
+      if (structure.event.includes('Bullish')) score += 6;
+      else if (structure.event.includes('Bearish')) score -= 6;
+      if (macdObj.hist > 0) score += 8; else score -= 8;
+      if (rsi <= state.rules.rsiOversold) score += 10;
+      else if (rsi >= state.rules.rsiOverbought) score -= 10;
       score = Math.max(5, Math.min(95, Math.round(score)));
 
       let bias = 'WAIT';
@@ -577,9 +664,8 @@
 
       const riskUnit = Math.max(atr * 1.4, last.close * 0.008);
       const rr = Number(state.rules.rrRatio) || 2.0;
-      let entry = last.close;
+      const entry = last.close;
       let sl, tp1, tp2;
-
       if (bias === 'BEARISH') {
         sl = entry + riskUnit;
         tp1 = entry - riskUnit * rr;
@@ -593,42 +679,231 @@
       const changePct = state.ticker24h
         ? parseFloat(state.ticker24h.priceChangePercent)
         : ((last.close - first24.close) / first24.close) * 100;
-
       const high24 = state.ticker24h ? parseFloat(state.ticker24h.highPrice) : Math.max(...candles.slice(-24).map(c => c.high));
       const low24 = state.ticker24h ? parseFloat(state.ticker24h.lowPrice) : Math.min(...candles.slice(-24).map(c => c.low));
 
       state.indicators = {
-        price: last.close,
-        changePct,
-        high24,
-        low24,
-        fastArr,
-        slowArr,
-        fastEma,
-        slowEma,
-        rsi,
-        macd: macdObj.macd,
-        macdSignal: macdObj.signal,
-        macdHist: macdObj.hist,
-        atr,
-        atrPct,
-        volRatio,
-        sr,
-        score,
-        bias,
-        entry,
-        sl,
-        tp1,
-        tp2,
-        rr
+        price: last.close, changePct, high24, low24,
+        fastArr, slowArr, vwapArr, fastEma, slowEma, vwap, vwapDistPct,
+        rsi, macd: macdObj.macd, macdHist: macdObj.hist,
+        atr, atrPct, volRatio, structure, sr,
+        score, bias, entry, sl, tp1, tp2, rr
       };
 
       renderIndicators();
-      renderChart();
-      renderLocalVerdict();
+      renderCandlestickChart();
+      if (!state.customVerdictActive) renderLocalVerdict();
     }
 
-    // --- Data Fetching (Binance Public API -> Fallback Sample Generator) ---
+    // --- Native Pro HTML5 Candlestick Chart Engine (Zero CDN Lag) ---
+    function renderCandlestickChart() {
+      const container = document.getElementById('tvChartContainer');
+      const canvas = document.getElementById('candleCanvas');
+      const ind = state.indicators;
+      if (!canvas || !ind || !state.candles.length) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 320;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const padTop = 18, padBottom = 26, padLeft = 10, padRight = 68;
+      const plotW = Math.max(100, width - padLeft - padRight);
+      const plotH = Math.max(100, height - padTop - padBottom);
+
+      const count = Math.min(state.visibleBars, state.candles.length);
+      const startIdx = state.candles.length - count;
+      const bars = state.candles.slice(startIdx);
+      const vwapSlice = ind.vwapArr.slice(startIdx);
+      const fastSlice = ind.fastArr.slice(startIdx);
+      const slowSlice = ind.slowArr.slice(startIdx);
+
+      let minP = Infinity, maxP = -Infinity;
+      bars.forEach((c, i) => {
+        minP = Math.min(minP, c.low);
+        maxP = Math.max(maxP, c.high);
+        if (state.showVwap) { minP = Math.min(minP, vwapSlice[i]); maxP = Math.max(maxP, vwapSlice[i]); }
+        if (state.showEma) { minP = Math.min(minP, fastSlice[i], slowSlice[i]); maxP = Math.max(maxP, fastSlice[i], slowSlice[i]); }
+      });
+      if (state.showLevels) {
+        [ind.sr.res1, ind.sr.sup1, ind.sl, ind.tp1].forEach(lvl => {
+          if (lvl > 0) { minP = Math.min(minP, lvl); maxP = Math.max(maxP, lvl); }
+        });
+      }
+      const range = Math.max(maxP - minP, minP * 0.005);
+      minP -= range * 0.08;
+      maxP += range * 0.08;
+
+      const yOf = (price) => padTop + ((maxP - price) / (maxP - minP)) * plotH;
+      const stepX = plotW / Math.max(bars.length, 1);
+      const xOf = (i) => padLeft + (i + 0.5) * stepX;
+
+      // Subtle Grid & Right Price Axis
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px Inter, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+      for (let g = 0; g <= 5; g++) {
+        const y = padTop + (plotH / 5) * g;
+        const pVal = maxP - ((maxP - minP) / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(fmtPrice(pVal), width - padRight + 6, y + 3);
+      }
+
+      // Time Labels on Bottom Axis
+      ctx.textAlign = 'center';
+      const labelStep = Math.max(1, Math.floor(bars.length / 5));
+      for (let i = 0; i < bars.length; i += labelStep) {
+        const d = new Date(bars[i].time);
+        const lbl = state.timeframe === '1d'
+          ? d.toLocaleDateString([], { month: 'short', day: 'numeric' })
+          : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        ctx.fillText(lbl, xOf(i), height - 8);
+      }
+
+      // Auto-Drawn Horizontal Price Lines (R1, S1, SL, TP1)
+      if (state.showLevels) {
+        const levels = [
+          { price: ind.sr.res1, color: '#fb7185', label: 'R1', dash: [5, 4] },
+          { price: ind.sr.sup1, color: '#34d399', label: 'S1', dash: [5, 4] },
+          { price: ind.sl, color: '#f43f5e', label: 'SL', dash: [2, 3] },
+          { price: ind.tp1, color: '#10b981', label: 'TP1', dash: [2, 3] }
+        ];
+        levels.forEach(lv => {
+          const y = yOf(lv.price);
+          if (y < padTop || y > padTop + plotH) return;
+          ctx.save();
+          ctx.strokeStyle = lv.color;
+          ctx.lineWidth = 1;
+          ctx.setLineDash(lv.dash);
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = lv.color;
+          ctx.fillRect(width - padRight + 2, y - 7, 62, 14);
+          ctx.fillStyle = '#05070b';
+          ctx.font = 'bold 9px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${lv.label} ${fmtPrice(lv.price).replace('$', '')}`, width - padRight + 5, y + 3);
+          ctx.restore();
+        });
+      }
+
+      // Candlesticks (Wicks + Bodies)
+      const bodyW = Math.max(2, Math.min(10, stepX * 0.62));
+      bars.forEach((c, i) => {
+        const x = xOf(i);
+        const isUp = c.close >= c.open;
+        const color = isUp ? '#10b981' : '#f43f5e';
+        const yHigh = yOf(c.high);
+        const yLow = yOf(c.low);
+        const yOpen = yOf(c.open);
+        const yClose = yOf(c.close);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const h = Math.max(1.5, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+      });
+
+      // Overlay Lines Helper
+      function drawLine(arr, color, lineW) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineW;
+        ctx.beginPath();
+        arr.forEach((val, i) => {
+          const x = xOf(i);
+          const y = yOf(val);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.showEma) {
+        drawLine(fastSlice, '#f59e0b', 1.5);
+        drawLine(slowSlice, '#a855f7', 1.5);
+      }
+      if (state.showVwap) {
+        drawLine(vwapSlice, '#22d3ee', 2);
+      }
+
+      // Hover Crosshair
+      if (state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
+        const hx = xOf(state.hoverIdx);
+        const bar = bars[state.hoverIdx];
+        const hy = yOf(bar.close);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.moveTo(padLeft, hy);
+        ctx.lineTo(width - padRight, hy);
+        ctx.stroke();
+        ctx.restore();
+
+        const tip = document.getElementById('chartTooltip');
+        const tStr = new Date(bar.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        tip.innerHTML = `<div class="text-slate-400 mb-0.5">${tStr}</div><div>O: ${fmtPrice(bar.open)} H: ${fmtPrice(bar.high)}</div><div>L: ${fmtPrice(bar.low)} C: <strong class="text-white">${fmtPrice(bar.close)}</strong></div><div class="text-cyan-300">VWAP: ${fmtPrice(vwapSlice[state.hoverIdx])}</div>`;
+        tip.classList.remove('hidden');
+      } else {
+        document.getElementById('chartTooltip').classList.add('hidden');
+      }
+    }
+
+    function bindChartInteractions() {
+      const canvas = document.getElementById('candleCanvas');
+      const handleMove = (clientX) => {
+        if (!state.candles.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const relX = clientX - rect.left - 10;
+        const plotW = Math.max(100, rect.width - 78);
+        const count = Math.min(state.visibleBars, state.candles.length);
+        const idx = Math.floor((relX / plotW) * count);
+        state.hoverIdx = (idx >= 0 && idx < count) ? idx : -1;
+        renderCandlestickChart();
+      };
+      canvas.addEventListener('mousemove', (e) => handleMove(e.clientX));
+      canvas.addEventListener('mouseleave', () => { state.hoverIdx = -1; renderCandlestickChart(); });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+      }, { passive: true });
+      canvas.addEventListener('touchend', () => { state.hoverIdx = -1; renderCandlestickChart(); });
+      window.addEventListener('resize', renderCandlestickChart);
+
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        state.visibleBars = Math.max(25, state.visibleBars - 15);
+        renderCandlestickChart();
+      });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        state.visibleBars = Math.min(120, state.visibleBars + 15);
+        renderCandlestickChart();
+      });
+    }
+
+    // --- Market Data Fetching ---
     function generateFallbackCandles(symbol) {
       const base = BASE_PRICES[symbol] || 100;
       const now = Date.now();
@@ -640,30 +915,29 @@
         seed = (seed * 9301 + 49297) % 233280;
         return seed / 233280;
       };
-      for (let i = 99; i >= 0; i--) {
-        const drift = (rand() - 0.485) * 0.016;
+      for (let i = 119; i >= 0; i--) {
+        const drift = (rand() - 0.485) * 0.014;
         const open = price;
         const close = open * (1 + drift);
-        const high = Math.max(open, close) * (1 + rand() * 0.006);
-        const low = Math.min(open, close) * (1 - rand() * 0.006);
-        const volume = (500 + rand() * 2000) * (base > 1000 ? 1 : 50);
+        const high = Math.max(open, close) * (1 + rand() * 0.005);
+        const low = Math.min(open, close) * (1 - rand() * 0.005);
+        const volume = (600 + rand() * 2200) * (base > 1000 ? 1 : 50);
         arr.push({ time: now - i * stepMs, open, high, low, close, volume });
         price = close;
       }
       return arr;
     }
 
-    async function fetchMarketData() {
+    async function fetchMarketData(silent = false) {
       const refreshIcon = document.getElementById('refreshIcon');
-      refreshIcon.classList.add('animate-spin');
-      document.getElementById('dataSourceText').textContent = 'Syncing...';
+      if (!silent) refreshIcon.classList.add('animate-spin');
 
       try {
         const [klineRes, tickerRes] = await Promise.all([
-          fetch(`https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=100`),
+          fetch(`https://api.binance.com/api/v3/klines?symbol=${state.symbol}&interval=${state.timeframe}&limit=120`),
           fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${state.symbol}`)
         ]);
-        if (!klineRes.ok) throw new Error('Binance klines unavailable');
+        if (!klineRes.ok) throw new Error('Binance unavailable');
         const klines = await klineRes.json();
         const ticker = tickerRes.ok ? await tickerRes.json() : null;
 
@@ -676,21 +950,63 @@
           volume: parseFloat(k[5])
         }));
         state.ticker24h = ticker;
-        state.dataSource = 'Live Binance';
-        updateSourceBadge(true);
+        state.isLiveFeed = true;
+        state.dataSource = state.autoSync ? 'Live 5s' : 'Live (Paused)';
       } catch (err) {
-        state.candles = generateFallbackCandles(state.symbol);
+        if (!state.candles.length) {
+          state.candles = generateFallbackCandles(state.symbol);
+        } else {
+          // Slight live tick simulation in offline preview mode
+          const last = state.candles[state.candles.length - 1];
+          const delta = (Math.random() - 0.5) * last.close * 0.0012;
+          last.close = Math.max(0.0001, last.close + delta);
+          last.high = Math.max(last.high, last.close);
+          last.low = Math.min(last.low, last.close);
+        }
         state.ticker24h = null;
-        state.dataSource = 'Sample Feed (Offline)';
-        updateSourceBadge(false);
+        state.isLiveFeed = false;
+        state.dataSource = 'Sample Feed';
       } finally {
         refreshIcon.classList.remove('animate-spin');
+        updateSyncUI();
+        document.getElementById('lastUpdatedBadge').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         analyzeCandles();
       }
     }
 
+    function startAutoSync() {
+      if (state.syncTimer) clearInterval(state.syncTimer);
+      if (state.autoSync) {
+        state.syncTimer = setInterval(() => fetchMarketData(true), 5000);
+      }
+      updateSyncUI();
+    }
+
+    function updateSyncUI() {
+      const btn = document.getElementById('autoSyncBtn');
+      const dot = document.getElementById('autoSyncDot');
+      const txt = document.getElementById('dataSourceText');
+      const shortTxt = document.getElementById('autoSyncShort');
+
+      if (!state.autoSync) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = 'Auto Off';
+        shortTxt.textContent = 'Off';
+      } else if (state.isLiveFeed) {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+        txt.textContent = 'Live 5s';
+        shortTxt.textContent = '5s';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 transition';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 live-dot';
+        txt.textContent = 'Sample 5s';
+        shortTxt.textContent = '5s';
+      }
+    }
+
     async function fetchNews() {
-      const container = document.getElementById('newsContainer');
       const countLabel = document.getElementById('newsCountLabel');
       try {
         let loaded = false;
@@ -726,46 +1042,57 @@
             }
           }
         }
-
         if (!loaded) throw new Error('News unavailable');
         countLabel.textContent = `${state.news.length} Live Headlines`;
         renderNews();
       } catch (e) {
-        state.news = [
-          { title: 'Live news feed temporarily unreachable in this network — technical indicators remain active.', source: 'System Notice', url: '', published: 'Now' }
-        ];
+        state.news = [{ title: 'Live news feed temporarily unreachable in this network — technical indicators remain active.', source: 'System Notice', url: '', published: 'Now' }];
         countLabel.textContent = 'Offline Notice';
         renderNews();
       }
     }
 
     // --- UI Rendering ---
-    function updateSourceBadge(isLive) {
-      const badge = document.getElementById('dataSourceBadge');
-      const text = document.getElementById('dataSourceText');
-      text.textContent = state.dataSource;
-      if (isLive) {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25';
-      } else {
-        badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/25';
-      }
-    }
-
     function renderIndicators() {
       const ind = state.indicators;
       if (!ind) return;
 
-      const pairFormatted = state.symbol.replace('USDT', ' / USDT');
-      document.getElementById('activePairLabel').textContent = pairFormatted;
+      document.getElementById('activePairLabel').textContent = state.symbol.replace('USDT', ' / USDT');
       document.getElementById('livePrice').textContent = fmtPrice(ind.price);
-      document.getElementById('highLowLabel').textContent = `24h H: ${fmtPrice(ind.high24)} | L: ${fmtPrice(ind.low24)}`;
+      document.getElementById('highLowLabel').textContent = `H: ${fmtPrice(ind.high24)} | L: ${fmtPrice(ind.low24)}`;
 
       const chgEl = document.getElementById('priceChangeBadge');
-      const sign = ind.changePct >= 0 ? '+' : '';
-      chgEl.textContent = `${sign}${ind.changePct.toFixed(2)}%`;
+      chgEl.textContent = `${ind.changePct >= 0 ? '+' : ''}${ind.changePct.toFixed(2)}%`;
       chgEl.className = ind.changePct >= 0
-        ? 'text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300'
-        : 'text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+
+      // VWAP
+      document.getElementById('vwapValue').textContent = fmtPrice(ind.vwap);
+      document.getElementById('vwapDistLabel').textContent = `Price ${ind.vwapDistPct >= 0 ? '+' : ''}${ind.vwapDistPct.toFixed(2)}%`;
+      const vwapBadge = document.getElementById('vwapBadge');
+      if (ind.price >= ind.vwap) {
+        vwapBadge.textContent = 'Above';
+        vwapBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+      } else {
+        vwapBadge.textContent = 'Below';
+        vwapBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+      }
+
+      // Market Structure
+      document.getElementById('structureValue').textContent = ind.structure.trend;
+      document.getElementById('structureEventLabel').textContent = ind.structure.event;
+      const stBadge = document.getElementById('structureBadge');
+      if (ind.structure.tag === 'Bullish') {
+        stBadge.textContent = 'Bullish';
+        stBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+      } else if (ind.structure.tag === 'Bearish') {
+        stBadge.textContent = 'Bearish';
+        stBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+      } else {
+        stBadge.textContent = 'Range';
+        stBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300';
+      }
 
       // RSI
       document.getElementById('rsiValue').textContent = ind.rsi.toFixed(1);
@@ -773,52 +1100,40 @@
       const rsiBadge = document.getElementById('rsiBadge');
       if (ind.rsi <= state.rules.rsiOversold) {
         rsiBadge.textContent = 'Oversold';
-        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+        rsiBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
       } else if (ind.rsi >= state.rules.rsiOverbought) {
         rsiBadge.textContent = 'Overbought';
-        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+        rsiBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
       } else {
         rsiBadge.textContent = 'Neutral';
-        rsiBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+        rsiBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300';
       }
 
       // EMA
-      document.getElementById('emaHeaderLabel').textContent = `EMA ${state.rules.fastEma} / ${state.rules.slowEma}`;
+      document.getElementById('emaHeaderLabel').textContent = `EMA ${state.rules.fastEma}/${state.rules.slowEma}`;
       document.getElementById('legendFastEma').textContent = `EMA ${state.rules.fastEma}`;
       document.getElementById('legendSlowEma').textContent = `EMA ${state.rules.slowEma}`;
-      document.getElementById('emaValues').textContent = `${fmtPrice(ind.fastEma)}`;
+      document.getElementById('emaValues').textContent = fmtPrice(ind.fastEma);
       document.getElementById('emaSlopeLabel').textContent = `Slow: ${fmtPrice(ind.slowEma)}`;
       const emaBadge = document.getElementById('emaBadge');
       if (ind.fastEma > ind.slowEma) {
-        emaBadge.textContent = 'Bullish Cross';
-        emaBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+        emaBadge.textContent = 'Bull';
+        emaBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
       } else {
-        emaBadge.textContent = 'Bearish Cross';
-        emaBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
+        emaBadge.textContent = 'Bear';
+        emaBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
       }
 
-      // MACD
-      document.getElementById('macdValue').textContent = ind.macd.toFixed(ind.price > 100 ? 2 : 4);
-      document.getElementById('macdHistLabel').textContent = `Hist: ${ind.macdHist >= 0 ? '+' : ''}${ind.macdHist.toFixed(ind.price > 100 ? 2 : 4)}`;
+      // MACD & ATR/Vol
+      document.getElementById('atrValue').textContent = `${ind.atrPct.toFixed(2)}%`;
+      document.getElementById('volRatioLabel').textContent = `Vol ${ind.volRatio.toFixed(2)}x • ATR`;
       const macdBadge = document.getElementById('macdBadge');
       if (ind.macdHist >= 0) {
-        macdBadge.textContent = 'Positive';
-        macdBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+        macdBadge.textContent = 'MACD +';
+        macdBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
       } else {
-        macdBadge.textContent = 'Negative';
-        macdBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
-      }
-
-      // ATR & Vol
-      document.getElementById('atrValue').textContent = `${ind.atrPct.toFixed(2)}%`;
-      document.getElementById('volRatioLabel').textContent = `Vol vs Avg: ${ind.volRatio.toFixed(2)}x`;
-      const volBadge = document.getElementById('volBadge');
-      if (ind.atrPct > 2.2) {
-        volBadge.textContent = 'High Vol';
-        volBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300';
-      } else {
-        volBadge.textContent = 'Normal';
-        volBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300';
+        macdBadge.textContent = 'MACD -';
+        macdBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300';
       }
 
       // S/R & Setup
@@ -834,107 +1149,12 @@
       document.getElementById('tp2Val').textContent = fmtPrice(ind.tp2);
     }
 
-    function renderChart() {
-      const ind = state.indicators;
-      if (!ind) return;
-      const sliceCount = 80;
-      const candles = state.candles.slice(-sliceCount);
-      const fastSlice = ind.fastArr.slice(-sliceCount);
-      const slowSlice = ind.slowArr.slice(-sliceCount);
-
-      const labels = candles.map(c => {
-        const d = new Date(c.time);
-        return state.timeframe === '1d'
-          ? d.toLocaleDateString([], { month: 'short', day: 'numeric' })
-          : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      });
-
-      const ctx = document.getElementById('priceChart').getContext('2d');
-      if (state.chartInstance) {
-        state.chartInstance.destroy();
-      }
-
-      state.chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Price',
-              data: candles.map(c => c.close),
-              borderColor: '#3b82f6',
-              backgroundColor: 'rgba(59, 130, 246, 0.12)',
-              borderWidth: 2,
-              pointRadius: 0,
-              fill: true,
-              tension: 0.2
-            },
-            {
-              label: `EMA ${state.rules.fastEma}`,
-              data: fastSlice,
-              borderColor: '#f59e0b',
-              borderWidth: 1.5,
-              pointRadius: 0,
-              fill: false,
-              tension: 0.2
-            },
-            {
-              label: `EMA ${state.rules.slowEma}`,
-              data: slowSlice,
-              borderColor: '#a855f7',
-              borderWidth: 1.5,
-              pointRadius: 0,
-              fill: false,
-              tension: 0.2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              borderColor: '#334155',
-              borderWidth: 1,
-              titleColor: '#94a3b8',
-              bodyColor: '#f8fafc',
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtPrice(ctx.parsed.y)}`
-              }
-            }
-          },
-          scales: {
-            x: {
-              ticks: { color: '#64748b', maxTicksLimit: 7, font: { size: 10 } },
-              grid: { color: 'rgba(51, 65, 85, 0.22)' }
-            },
-            y: {
-              position: 'right',
-              ticks: {
-                color: '#94a3b8',
-                font: { size: 10 },
-                callback: (v) => fmtPrice(v)
-              },
-              grid: { color: 'rgba(51, 65, 85, 0.22)' }
-            }
-          }
-        }
-      });
-    }
-
     function setVerdictPill(bias) {
       const pill = document.getElementById('verdictPill');
       pill.textContent = bias;
-      if (bias === 'BULLISH') {
-        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
-      } else if (bias === 'BEARISH') {
-        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-500/15 text-rose-300 border border-rose-500/35';
-      } else {
-        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35';
-      }
+      if (bias === 'BULLISH') pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+      else if (bias === 'BEARISH') pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-rose-500/15 text-rose-300 border border-rose-500/35';
+      else pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/35';
     }
 
     function renderLocalVerdict() {
@@ -950,26 +1170,17 @@
         ? 'h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500'
         : 'h-full rounded-full bg-gradient-to-r from-slate-500 to-amber-400 transition-all duration-500';
 
-      const trendText = ind.fastEma > ind.slowEma
-        ? `EMA ${state.rules.fastEma} (${fmtPrice(ind.fastEma)}) is above EMA ${state.rules.slowEma} (${fmtPrice(ind.slowEma)}) — short-term bullish structure.`
-        : `EMA ${state.rules.fastEma} (${fmtPrice(ind.fastEma)}) is below EMA ${state.rules.slowEma} (${fmtPrice(ind.slowEma)}) — short-term bearish pressure.`;
-
-      const rsiText = ind.rsi <= state.rules.rsiOversold
-        ? `RSI (${ind.rsi.toFixed(1)}) is in oversold territory — watch for support confirmation before entry.`
-        : ind.rsi >= state.rules.rsiOverbought
-        ? `RSI (${ind.rsi.toFixed(1)}) is in overbought territory — avoid chasing extended moves.`
-        : `RSI (${ind.rsi.toFixed(1)}) is neutral — wait for clear momentum confirmation.`;
-
+      const vwapSide = ind.price >= ind.vwap ? 'above' : 'below';
       const invalidationText = ind.bias === 'BEARISH'
         ? `Bearish thesis is invalidated on a sustained close above ${fmtPrice(ind.sl)}.`
         : `Bullish thesis is invalidated on a breakdown below ${fmtPrice(ind.sl)}.`;
 
       document.getElementById('aiSummaryBox').innerHTML = `
-        <div class="space-y-2.5">
-          <div class="text-xs uppercase tracking-wider font-bold text-indigo-300">Auto Technical Summary (${state.symbol} • ${state.timeframe.toUpperCase()})</div>
-          <p><strong class="text-white">Trend:</strong> ${trendText}</p>
-          <p><strong class="text-white">Momentum:</strong> ${rsiText} MACD histogram is ${ind.macdHist >= 0 ? 'positive' : 'negative'} with last closed candle volume at ${ind.volRatio.toFixed(2)}x the 20-bar average.</p>
-          <p><strong class="text-white">Setup Invalidation:</strong> ${invalidationText}</p>
+        <div class="space-y-2">
+          <div class="text-[11px] uppercase tracking-wider font-bold text-indigo-300">Auto Technical Summary (${state.symbol} • ${state.timeframe.toUpperCase()})</div>
+          <p><strong class="text-white">Structure & VWAP:</strong> Market structure is <strong>${ind.structure.trend}</strong> (${ind.structure.event}) with price trading <strong>${vwapSide} VWAP</strong> (${fmtPrice(ind.vwap)}).</p>
+          <p><strong class="text-white">Momentum:</strong> RSI is ${ind.rsi.toFixed(1)}, MACD histogram is ${ind.macdHist >= 0 ? 'positive' : 'negative'}, and closed-candle volume is ${ind.volRatio.toFixed(2)}x average.</p>
+          <p><strong class="text-white">Invalidation:</strong> ${invalidationText}</p>
         </div>
       `;
     }
@@ -990,77 +1201,69 @@
       `).join('');
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
+    // --- Live Market Context Builder for Gemini ---
+    function buildMarketContextString() {
+      const ind = state.indicators;
+      const headlines = state.news.slice(0, 5).map(n => `- ${n.title}`).join('\n');
+      return `LIVE MARKET SNAPSHOT (${state.symbol} • ${state.timeframe}):
+- Price: ${fmtPrice(ind.price)} (24h: ${ind.changePct.toFixed(2)}%)
+- VWAP: ${fmtPrice(ind.vwap)} (Price ${ind.vwapDistPct >= 0 ? '+' : ''}${ind.vwapDistPct.toFixed(2)}% vs VWAP)
+- Market Structure: ${ind.structure.trend} | Signal: ${ind.structure.event}
+- EMA ${state.rules.fastEma}: ${fmtPrice(ind.fastEma)} | EMA ${state.rules.slowEma}: ${fmtPrice(ind.slowEma)}
+- RSI (14): ${ind.rsi.toFixed(1)} (Oversold/Overbought: ${state.rules.rsiOversold}/${state.rules.rsiOverbought})
+- MACD Hist: ${ind.macdHist.toFixed(4)} | ATR (14): ${ind.atrPct.toFixed(2)}% | Closed Vol Ratio: ${ind.volRatio.toFixed(2)}x
+- Support: S1 ${fmtPrice(ind.sr.sup1)}, S2 ${fmtPrice(ind.sr.sup2)} | Resistance: R1 ${fmtPrice(ind.sr.res1)}, R2 ${fmtPrice(ind.sr.res2)}
+- Auto Levels: Entry ${fmtPrice(ind.entry)}, SL ${fmtPrice(ind.sl)}, TP1 ${fmtPrice(ind.tp1)} (1:${ind.rr} R:R)
+- Latest News:\n${headlines || 'No headlines'}
+- User Custom Rules: ${state.rules.customPrompt}`;
     }
 
-    // --- Live Gemini API Call ---
-    async function runGeminiDeepAnalysis() {
-      if (!state.geminiKey) {
-        openModal('keyModal');
-        showToast('Connect your Gemini API key first.');
-        return;
+    async function callGeminiAPI(promptText) {
+      const res = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: promptText })
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Cloud AI backend runs on your live Vercel site (auren-xen-ai.vercel.app).');
       }
-      const ind = state.indicators;
-      if (!ind) return;
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'AI backend request failed');
+      return data.text || 'No response received.';
+    }
+
+    // --- 1-Click Deep Verdict ---
+    async function runGeminiDeepAnalysis() {
+
+      if (!state.indicators) return;
 
       const btn = document.getElementById('runGeminiBtn');
       const btnText = document.getElementById('runGeminiText');
       btn.disabled = true;
       btnText.textContent = 'Gemini Analyzing...';
 
-      const headlines = state.news.slice(0, 5).map(n => `- ${n.title}`).join('\n');
-      const prompt = `You are a disciplined crypto technical research analyst. Analyze the following live data for ${state.symbol} (${state.timeframe} timeframe).
-
-LIVE TECHNICAL DATA:
-- Current Price: ${fmtPrice(ind.price)} (24h Change: ${ind.changePct.toFixed(2)}%)
-- EMA ${state.rules.fastEma}: ${fmtPrice(ind.fastEma)} | EMA ${state.rules.slowEma}: ${fmtPrice(ind.slowEma)}
-- RSI (14): ${ind.rsi.toFixed(1)} (User Oversold/Overbought: ${state.rules.rsiOversold}/${state.rules.rsiOverbought})
-- MACD: ${ind.macd.toFixed(4)} | Histogram: ${ind.macdHist.toFixed(4)}
-- ATR (14): ${ind.atrPct.toFixed(2)}% | Volume vs 20-avg: ${ind.volRatio.toFixed(2)}x
-- Support Levels: ${fmtPrice(ind.sr.sup1)}, ${fmtPrice(ind.sr.sup2)}
-- Resistance Levels: ${fmtPrice(ind.sr.res1)}, ${fmtPrice(ind.sr.res2)}
-- Reference Setup: Entry ${fmtPrice(ind.entry)}, SL ${fmtPrice(ind.sl)}, Target 1 ${fmtPrice(ind.tp1)} (1:${ind.rr} R:R)
-
-LATEST NEWS HEADLINES:
-${headlines || 'No headlines available'}
-
-USER CUSTOM RULES:
-${state.rules.customPrompt}
+      const prompt = `You are AUREN XEN AI, a disciplined crypto technical research copilot.
+${buildMarketContextString()}
 
 Respond in clean plain text with these exact 4 short sections:
-1. VERDICT: (Start with BULLISH, BEARISH, or WAIT + 1-line reason)
+1. VERDICT: (Start with BULLISH, BEARISH, or WAIT + crisp reason combining VWAP & Market Structure)
 2. KEY LEVELS: (Entry zone, Stop-Loss, Target 1)
-3. INVALIDATION: (Exact condition that cancels this thesis)
-4. RISK NOTE: (1-line news/volatility risk check)`;
+3. INVALIDATION: (Exact price/candle condition that cancels this thesis)
+4. RISK NOTE: (1-line news or volatility risk check)`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.35, maxOutputTokens: 450 }
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || 'Gemini API request failed');
-        }
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
-
-        if (/BULLISH/i.test(text.slice(0, 60))) setVerdictPill('BULLISH');
-        else if (/BEARISH/i.test(text.slice(0, 60))) setVerdictPill('BEARISH');
+        const text = await callGeminiAPI(prompt);
+        state.customVerdictActive = true;
+        if (/BULLISH/i.test(text.slice(0, 70))) setVerdictPill('BULLISH');
+        else if (/BEARISH/i.test(text.slice(0, 70))) setVerdictPill('BEARISH');
         else setVerdictPill('WAIT');
 
         document.getElementById('aiSummaryBox').innerHTML = `
           <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs uppercase tracking-wider font-bold text-emerald-300">
-              <span>Gemini 3.5 Flash-Lite Live Verdict</span>
-              <span class="text-[10px] text-slate-400">Custom Rules Applied</span>
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-emerald-300">
+              <span>Gemini 3.5 Flash-Lite Verdict</span>
+              <span class="text-[10px] text-slate-400">Live Rules Applied</span>
             </div>
             <div class="whitespace-pre-line text-slate-200 leading-relaxed">${escapeHtml(text)}</div>
           </div>
@@ -1074,7 +1277,53 @@ Respond in clean plain text with these exact 4 short sections:
       }
     }
 
-    // --- Modal & Key State ---
+    // --- Interactive AI Chat Copilot ---
+    function appendChatBubble(role, text) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'p-2.5 rounded-xl bg-indigo-600/25 border border-indigo-500/35 text-xs text-white ml-6';
+        div.innerHTML = `<span class="font-bold text-indigo-200">You:</span> ${escapeHtml(text)}`;
+      } else {
+        div.className = 'p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200 mr-2 whitespace-pre-line leading-relaxed';
+        div.innerHTML = `<span class="font-bold text-emerald-300">AUREN XEN AI:</span> ${escapeHtml(text)}`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function handleChatSubmit(question) {
+      const q = question.trim();
+      if (!q || !state.indicators) return;
+      appendChatBubble('user', q);
+      state.chatHistory.push({ role: 'User', text: q });
+
+
+
+      const sendBtn = document.getElementById('sendChatBtn');
+      sendBtn.disabled = true;
+      const historyText = state.chatHistory.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
+      const prompt = `You are AUREN XEN AI, a sharp, disciplined trading research copilot talking directly to the trader. Keep answers concise (3-5 lines max), practical, and grounded strictly in the live data below. Never guarantee profits.
+
+${buildMarketContextString()}
+
+RECENT CHAT:
+${historyText}
+
+Answer the user's latest question directly: "${q}"`;
+
+      try {
+        const reply = await callGeminiAPI(prompt);
+        state.chatHistory.push({ role: 'AI', text: reply });
+        appendChatBubble('ai', reply);
+      } catch (err) {
+        appendChatBubble('ai', 'API Error: ' + err.message);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // --- Modals & UI Sync ---
     function openModal(id) {
       const el = document.getElementById(id);
       el.classList.remove('hidden');
@@ -1086,14 +1335,7 @@ Respond in clean plain text with these exact 4 short sections:
       el.classList.remove('flex');
     }
 
-    function syncKeyUI() {
-      const hasKey = Boolean(state.geminiKey);
-      document.getElementById('keyBtnLabel').textContent = hasKey ? 'Connected' : 'Gemini Key';
-      document.getElementById('aiEngineStatus').textContent = hasKey
-        ? 'Gemini 3.5 Flash-Lite Ready • Your Custom Rules Active'
-        : 'Instant Technical Engine • Add Gemini Key for Deep AI';
-      document.getElementById('geminiKeyInput').value = state.geminiKey;
-    }
+
 
     function syncRulesInputs() {
       document.getElementById('fastEmaInput').value = state.rules.fastEma;
@@ -1109,57 +1351,86 @@ Respond in clean plain text with these exact 4 short sections:
       const btn = e.target.closest('.coin-btn');
       if (!btn) return;
       state.symbol = btn.dataset.symbol;
+      state.candles = [];
+      state.customVerdictActive = false;
       document.querySelectorAll('.coin-btn').forEach(b => {
         b.classList.remove('tab-active');
         b.classList.add('bg-slate-900/80', 'text-slate-300');
       });
       btn.classList.add('tab-active');
       btn.classList.remove('bg-slate-900/80', 'text-slate-300');
-      fetchMarketData();
+      fetchMarketData(false);
     });
 
     document.getElementById('tfSelector').addEventListener('click', (e) => {
       const btn = e.target.closest('.tf-btn');
       if (!btn) return;
       state.timeframe = btn.dataset.tf;
+      state.candles = [];
+      state.customVerdictActive = false;
       document.querySelectorAll('.tf-btn').forEach(b => {
         b.classList.remove('bg-slate-700', 'text-white');
         b.classList.add('text-slate-400');
       });
       btn.classList.add('bg-slate-700', 'text-white');
       btn.classList.remove('text-slate-400');
-      fetchMarketData();
+      fetchMarketData(false);
     });
 
     document.getElementById('refreshBtn').addEventListener('click', () => {
-      fetchMarketData();
+      state.customVerdictActive = false;
+      fetchMarketData(false);
       fetchNews();
+    });
+
+    document.getElementById('autoSyncBtn').addEventListener('click', () => {
+      state.autoSync = !state.autoSync;
+      startAutoSync();
+      showToast(state.autoSync ? 'Live 5-second auto-sync enabled.' : 'Auto-sync paused.');
+    });
+
+    document.getElementById('toggleVwapBtn').addEventListener('click', (e) => {
+      state.showVwap = !state.showVwap;
+      e.currentTarget.classList.toggle('opacity-40', !state.showVwap);
+      renderCandlestickChart();
+    });
+    document.getElementById('toggleEmaBtn').addEventListener('click', (e) => {
+      state.showEma = !state.showEma;
+      e.currentTarget.classList.toggle('opacity-40', !state.showEma);
+      renderCandlestickChart();
+    });
+    document.getElementById('toggleLevelsBtn').addEventListener('click', (e) => {
+      state.showLevels = !state.showLevels;
+      e.currentTarget.classList.toggle('opacity-40', !state.showLevels);
+      renderCandlestickChart();
     });
 
     document.getElementById('runGeminiBtn').addEventListener('click', runGeminiDeepAnalysis);
 
-    // Key Modal
-    document.getElementById('openKeyModalBtn').addEventListener('click', () => openModal('keyModal'));
-    document.getElementById('closeKeyModalBtn').addEventListener('click', () => closeModal('keyModal'));
-    document.getElementById('saveKeyBtn').addEventListener('click', () => {
-      const val = document.getElementById('geminiKeyInput').value.trim();
-      if (!val) {
-        showToast('Please paste a valid Gemini API key.');
-        return;
-      }
-      state.geminiKey = val;
-      safeSet('tp_gemini_key', val);
-      syncKeyUI();
-      closeModal('keyModal');
-      showToast('Gemini API Key saved locally!');
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const q = input.value;
+      input.value = '';
+      handleChatSubmit(q);
     });
-    document.getElementById('clearKeyBtn').addEventListener('click', () => {
-      state.geminiKey = '';
-      safeRemove('tp_gemini_key');
-      syncKeyUI();
-      closeModal('keyModal');
-      showToast('Gemini API Key removed.');
+
+    document.getElementById('quickPrompts').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-q');
+      if (!btn) return;
+      handleChatSubmit(btn.dataset.q);
     });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      state.chatHistory = [];
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
+          <span class="font-bold text-indigo-300">AUREN XEN AI:</span> Chat cleared. Ask anything about ${state.symbol} (${state.timeframe.toUpperCase()}).
+        </div>
+      `;
+    });
+
+
 
     // Rules Modal
     document.getElementById('openRulesBtn').addEventListener('click', () => {
@@ -1171,6 +1442,7 @@ Respond in clean plain text with these exact 4 short sections:
       state.rules = { ...DEFAULT_RULES };
       safeSet('tp_rules', JSON.stringify(state.rules));
       syncRulesInputs();
+      state.customVerdictActive = false;
       analyzeCandles();
       showToast('Default strategy rules restored.');
     });
@@ -1185,16 +1457,18 @@ Respond in clean plain text with these exact 4 short sections:
       state.rules = { fastEma: fast, slowEma: slow, rsiOversold: os, rsiOverbought: ob, rrRatio: rr, customPrompt };
       safeSet('tp_rules', JSON.stringify(state.rules));
       closeModal('rulesModal');
+      state.customVerdictActive = false;
       analyzeCandles();
       showToast('Strategy rules updated and recalculated.');
     });
 
     // Init
     lucide.createIcons();
-    syncKeyUI();
+    bindChartInteractions();
     syncRulesInputs();
-    fetchMarketData();
+    fetchMarketData(false);
     fetchNews();
+    startAutoSync();
   </script>
 </body>
 </html>
