@@ -65,7 +65,7 @@
     html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-700, html.light .border-slate-700\/80 {
       border-color: #cbd5e1 !important;
     }
-    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light .tab-active, html.light .bg-blue-600 {
+    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light #copyRefCodeBtn, html.light #applyRefBtn, html.light #deltaClaimBtn, html.light .tab-active, html.light .bg-blue-600 {
       color: #ffffff !important;
     }
     .tab-active {
@@ -125,7 +125,7 @@
         </div>
       </button>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="relative flex items-center gap-2 shrink-0">
         <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Switch Dark / Light Mode">
           <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
           <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4"></i>
@@ -133,9 +133,37 @@
         <button id="headerAuthBtn" type="button" class="inline-flex items-center justify-center px-3.5 h-9 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap" title="Account & Tokens">
           <span id="headerAuthLabel">Sign In</span>
         </button>
+        <button id="headerAvatarBtn" type="button" class="hidden w-9 h-9 rounded-full items-center justify-center bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs border border-slate-700 transition" title="Account Menu">
+          <span id="headerAvatarInitial">A</span>
+        </button>
         <button id="openRulesBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Strategy & AI Rules">
           <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
         </button>
+
+        <!-- Clean Profile Dropdown Menu (Deepr.ai Top-Right Avatar Style) -->
+        <div id="avatarDropdown" class="hidden absolute right-0 top-12 w-60 rounded-2xl glass-card border border-slate-800 shadow-2xl p-2 z-50">
+          <div class="px-3 py-2.5 border-b border-slate-800/80">
+            <div class="text-sm font-bold text-white truncate" id="ddUserName">Trader</div>
+            <div class="text-[11px] text-slate-400 truncate" id="ddUserEmail">user@example.com</div>
+            <span id="ddUserPlan" class="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">FREE PLAN</span>
+          </div>
+          <div class="py-1 space-y-0.5">
+            <button id="ddOpenAccount" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition text-left">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>Account & Plans
+            </button>
+            <button id="ddOpenJournal" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition text-left">
+              <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400"></i>Trading Journal
+            </button>
+            <button id="ddOpenRules" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition text-left">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>Strategy & AI Rules
+            </button>
+          </div>
+          <div class="pt-1 border-t border-slate-800/80">
+            <button id="ddSignOut" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10 transition text-left">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>Sign out
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -146,23 +174,23 @@
     <div class="text-center max-w-2xl mx-auto space-y-5 pt-4">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
-        <span>Live Binance Feed • 4-Lane AI Analysis</span>
+        <span>FINANCE · MARKETS · TECHNOLOGY · AI</span>
       </div>
       <h2 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
-        Trade on <span class="text-blue-500">reasons.</span><br />
-        <span class="text-slate-400">Not rumours.</span>
+        Think Beyond <span class="text-blue-500">the Hype.</span><br />
+        <span class="text-slate-400">Build Real Skills.</span>
       </h2>
-      <p class="text-sm sm:text-base text-slate-400 max-w-lg mx-auto">
-        One clear verdict per coin, with live entry, stop-loss, and target levels attached — backed by Pro Charts, Earth News Radar, and your AI Copilot.
+      <p class="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+        Learn Together. Build Real Skills. Grow Together. — Live Crypto, Gold &amp; RWA charts, global catalyst radar, and disciplined AI research in one workspace.
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-        <button id="landingStartBtn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/25">Start free →</button>
-        <button id="landingOpenAppBtn" type="button" class="px-6 py-3 rounded-xl text-sm font-semibold glass-card hover:bg-slate-800/80 text-white transition">Open live terminal</button>
+        <button id="landingStartBtn" type="button" class="px-6 py-3 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/25">Claim 50 Free Credits →</button>
+        <button id="landingOpenAppBtn" type="button" class="px-6 py-3 rounded-xl text-sm font-semibold glass-card hover:bg-slate-800/80 text-white transition">Launch Live Desk</button>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400 pt-1">
-        <span>✓ 20 free AI tokens</span>
-        <span>✓ No card needed</span>
-        <span>✓ Real-time market data</span>
+        <span>✓ 50 Free XEN Credits</span>
+        <span>✓ Built-in Risk Calculator</span>
+        <span>✓ Zero card required</span>
       </div>
     </div>
 
@@ -201,11 +229,11 @@
       </div>
     </div>
 
-    <!-- 4 Separate Reads Grid -->
+    <!-- The XEN 4-Pillar Engine -->
     <div class="space-y-4">
       <div class="text-center space-y-1">
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Four separate reads. One answer.</h3>
-        <p class="text-xs sm:text-sm text-slate-400">Each lane studies the market independently so one noisy signal never drowns out the rest.</p>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-white">The XEN 4-Pillar Engine.</h3>
+        <p class="text-xs sm:text-sm text-slate-400">Every setup is pressure-tested across price structure, global news, volatility, and strict risk math.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="glass-card rounded-2xl p-4 space-y-1.5">
@@ -231,50 +259,70 @@
       </div>
     </div>
 
-    <!-- Pricing Preview -->
+    <!-- Original AUREN XEN Pricing Tiers -->
     <div class="space-y-4">
       <div class="text-center space-y-1">
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Start free. Upgrade when it earns it.</h3>
-        <p class="text-xs sm:text-sm text-slate-400">Your first 20 AI tokens are free. No credit card required.</p>
+        <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Simple pricing. More AI power.</h3>
+        <p class="text-xs sm:text-sm text-slate-400">Start with 50 Free XEN Credits — 2.5× more than typical trading platforms.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4 border-blue-500/40">
           <div class="space-y-2">
-            <div class="text-xs font-bold uppercase text-blue-400">Free</div>
+            <div class="text-xs font-bold uppercase text-blue-400">Starter</div>
             <div class="text-3xl font-extrabold text-white">₹0 <span class="text-xs font-normal text-slate-400">/ month</span></div>
             <ul class="text-xs text-slate-300 space-y-1.5 pt-2">
-              <li>✓ 20 free AI tokens</li>
-              <li>✓ Fullscreen TradingView Pro Chart</li>
-              <li>✓ 3D Earth News Radar & Cloud Journal</li>
+              <li>✓ 50 Free XEN Credits on signup</li>
+              <li>✓ Fullscreen Pro Chart + Risk Calculator</li>
+              <li>✓ 3D Global News Radar & Cloud Journal</li>
             </ul>
           </div>
-          <button type="button" class="landing-cta-btn w-full py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Start free</button>
+          <button type="button" class="landing-cta-btn w-full py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">Start Free</button>
         </div>
         <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="flex items-center justify-between"><span class="text-xs font-bold uppercase text-white">Pro Trader</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-semibold">Popular</span></div>
-            <div class="text-3xl font-extrabold text-white">₹999 <span class="text-xs font-normal text-slate-400">/ month</span></div>
+            <div class="flex items-center justify-between"><span class="text-xs font-bold uppercase text-white">Apex</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 font-semibold">Best Value</span></div>
+            <div class="text-3xl font-extrabold text-white">₹799 <span class="text-xs font-normal text-slate-400">/ month</span></div>
             <ul class="text-xs text-slate-300 space-y-1.5 pt-2">
-              <li>✓ 300 AI tokens every month</li>
-              <li>✓ Unlimited Copilot conversations</li>
-              <li>✓ Telegram setup alerts (Beta)</li>
+              <li>✓ 500 XEN Credits every month</li>
+              <li>✓ Daily XEN Desk Briefs & AI Copilot</li>
+              <li>✓ Strategy Backtester & Discipline Gate</li>
             </ul>
           </div>
           <button type="button" class="landing-cta-btn w-full py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">Join Beta Free</button>
         </div>
         <div class="glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
-            <div class="text-xs font-bold uppercase text-amber-400">Elite Desk</div>
-            <div class="text-3xl font-extrabold text-white">₹2,499 <span class="text-xs font-normal text-slate-400">/ month</span></div>
+            <div class="text-xs font-bold uppercase text-amber-400">Desk Pro</div>
+            <div class="text-3xl font-extrabold text-white">₹1,999 <span class="text-xs font-normal text-slate-400">/ month</span></div>
             <ul class="text-xs text-slate-300 space-y-1.5 pt-2">
-              <li>✓ 1,500 AI tokens every month</li>
-              <li>✓ Priority multi-timeframe scans</li>
-              <li>✓ Custom strategy alerts & journals</li>
+              <li>✓ 2,500 XEN Credits every month</li>
+              <li>✓ Live Telegram Setup Alerts</li>
+              <li>✓ Multi-Coin Scanner & Priority AI</li>
             </ul>
           </div>
           <button type="button" class="landing-cta-btn w-full py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">Join Beta Free</button>
         </div>
       </div>
+      <!-- Student Pass & Partner Perks Strip -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Student Offer · 50% Off</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Delta Partner Free Pro</span>
+          </div>
+          <div class="text-sm font-bold text-white">Student Pass at ₹399/mo — or unlock Apex Free via Delta Exchange Partner</div>
+          <p class="text-xs text-slate-400">Plus invite friends with your referral code and earn +20 XEN Credits each.</p>
+        </div>
+        <button type="button" class="landing-cta-btn px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0">Claim 50 Free Credits</button>
+      </div>
+    </div>
+
+    <!-- AUREN XEN Mission Card -->
+    <div class="glass-card rounded-2xl p-5 sm:p-6 max-w-2xl mx-auto text-center space-y-2">
+      <div class="text-[11px] font-bold uppercase tracking-widest text-blue-400">Our Mission</div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        To make financial knowledge, modern technology and practical research skills accessible to everyone through structured learning, independent research and real-world demonstrations.
+      </p>
     </div>
 
     <footer class="pt-6 border-t border-slate-800/80 text-center text-[11px] text-slate-500 space-y-1">
@@ -296,6 +344,12 @@
           <button type="button" data-symbol="SOLUSDT" class="coin-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">SOL</button>
           <button type="button" data-symbol="BNBUSDT" class="coin-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">BNB</button>
           <button type="button" data-symbol="XRPUSDT" class="coin-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">XRP</button>
+          <button type="button" data-symbol="PAXGUSDT" class="coin-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition">GOLD</button>
+          <span class="hidden sm:inline-block h-4 w-px bg-slate-800 mx-0.5"></span>
+          <button type="button" data-rwa="TVC:SILVER" data-label="SILVER (RWA)" class="rwa-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">SILVER</button>
+          <button type="button" data-rwa="TVC:USOIL" data-label="CRUDE OIL (RWA)" class="rwa-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">OIL</button>
+          <button type="button" data-rwa="NASDAQ:NDX" data-label="NASDAQ 100 (RWA)" class="rwa-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">NDX</button>
+          <button type="button" data-rwa="NASDAQ:NVDA" data-label="NVIDIA (RWA)" class="rwa-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">NVDA</button>
         </div>
 
         <div class="flex items-center justify-between sm:justify-end gap-2">
@@ -494,8 +548,49 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: RADAR (MARKET IN 1 MIN + EARTH NEWS GLOBE + LIVE MARKETS) ==================== -->
+    <!-- ==================== TAB 2: RADAR (TODAY'S READ + SESSIONS + MARKET IN 1 MIN + EARTH NEWS GLOBE) ==================== -->
     <section id="view-radar" class="view-panel space-y-4">
+      <!-- Today's Read + Live Trading Sessions (IST) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-extrabold text-white">XEN Daily Desk Brief</h3>
+              <span class="text-[11px] font-mono text-slate-400" id="todaysReadDate">--</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed" id="todaysReadBody">A short AI brief on what moved overnight, what is driving crypto right now, and key levels to watch today.</p>
+          </div>
+          <button id="getTodaysReadBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center justify-center gap-2">
+            <span id="todaysReadBtnText">Generate Desk Brief</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15">1 credit</span>
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Trading sessions</h3>
+            <span class="text-xs font-mono font-semibold text-slate-400" id="istClockLabel">--:-- IST</span>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 w-9">NOW</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                <span class="font-semibold text-white" id="sessionNowName">Europe · London</span>
+              </div>
+              <span class="font-mono text-slate-300" id="sessionNowTimer">closes in --:--:--</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 w-9">NEXT</span>
+                <span class="font-medium text-slate-300" id="sessionNextName">US · New York</span>
+              </div>
+              <span class="font-mono text-slate-400" id="sessionNextTimer">opens in --:--:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Market Dashboards: The Market in One Minute -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -696,6 +791,43 @@
         <p class="text-[11px] text-slate-400" id="btSummaryNote">Select a strategy above to run an instant historical simulation on the loaded candles.</p>
       </div>
 
+      <!-- EXCLUSIVE AUREN XEN: Live Risk & Position Size Calculator + No-FOMO Discipline Gate -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">XEN Risk & Position Sizer</h3>
+            <p class="text-xs text-slate-400">Auto-synced with live Entry & Stop-Loss so you never over-risk</p>
+          </div>
+          <span id="disciplineStatusBadge" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Check Rules</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Account Capital ($)</label>
+            <input id="riskCapitalInput" type="number" min="10" step="50" value="1000" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Risk per Trade (%)</label>
+            <input id="riskPctInput" type="number" min="0.25" max="10" step="0.25" value="1.0" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Max Risk</div>
+            <div class="mt-0.5 text-sm font-extrabold font-mono text-rose-400" id="calcMaxRisk">$10.00</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Position Size</div>
+            <div class="mt-0.5 text-sm font-extrabold font-mono text-emerald-400" id="calcPosSize">--</div>
+          </div>
+        </div>
+
+        <!-- 3-Check No-FOMO Discipline Gate -->
+        <div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-300" id="disciplineChecks">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Trend & VWAP aligned</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Stop-loss defined</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="disc-chk rounded accent-blue-600" />Risk ≤ 2% capital</label>
+        </div>
+      </div>
+
       <!-- Paper-Trade & Learning Journal -->
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between">
@@ -734,7 +866,7 @@
                 <h2 class="text-base sm:text-lg font-extrabold tracking-wider uppercase text-white truncate" id="profileDisplayName">AUREN XEN</h2>
                 <span id="profilePlanBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Guest</span>
               </div>
-              <p class="text-xs text-slate-400 truncate" id="profileEmailText">Sign in to claim 20 Free AI Tokens & Cloud Sync</p>
+              <p class="text-xs text-slate-400 truncate" id="profileEmailText">Sign in to claim 50 Free XEN Credits & Cloud Sync</p>
             </div>
           </div>
           <button id="profileSignOutBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition shrink-0">Sign Out</button>
@@ -743,8 +875,8 @@
         <!-- Logged-Out CTA -->
         <div id="profileGuestCta" class="p-4 rounded-xl bg-gradient-to-r from-blue-600/15 to-indigo-600/15 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-xs sm:text-sm font-bold text-white">Claim Your 20 Free AI Tokens</div>
-            <div class="text-[11px] text-slate-300 mt-0.5">Sync your Trading Journal and AI token balance across your Phone & Tablet.</div>
+            <div class="text-xs sm:text-sm font-bold text-white">Claim 50 Free XEN Credits</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Sync your Trading Journal and XEN Credits across your Phone & Tablet.</div>
           </div>
           <button id="profileSignInBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0 shadow-lg shadow-indigo-600/25">Sign In / Sign Up</button>
         </div>
@@ -752,8 +884,8 @@
         <!-- Logged-In Token Meter -->
         <div id="profileTokenCard" class="hidden p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-300">AI Tokens Balance</span>
-            <span class="font-extrabold font-mono text-white" id="profileTokenCount">20 / 20</span>
+            <span class="font-semibold text-slate-300">XEN Credits Balance</span>
+            <span class="font-extrabold font-mono text-white" id="profileTokenCount">50 / 50</span>
           </div>
           <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div id="profileTokenBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 100%"></div>
@@ -775,30 +907,108 @@
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Beta Free</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-indigo-500/40">
-            <div class="text-xs font-bold text-indigo-300">FREE</div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-blue-500/40">
+            <div class="text-xs font-bold text-blue-400">STARTER</div>
             <div class="mt-1 text-lg font-extrabold text-white">₹0<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
-            <p class="mt-1 text-[11px] text-slate-400">20 Free AI Tokens, Pro Chart, Radar & Cloud Journal.</p>
+            <p class="mt-1 text-[11px] text-slate-400">50 Free XEN Credits, Pro Chart, Risk Sizer & Cloud Journal.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-xs font-bold text-white">PRO TRADER</div>
-            <div class="mt-1 text-lg font-extrabold text-white">₹999<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
-            <p class="mt-1 text-[11px] text-slate-400">300 AI Tokens/mo, Telegram Alerts & Custom Backtests.</p>
+            <div class="text-xs font-bold text-white">APEX</div>
+            <div class="mt-1 text-lg font-extrabold text-white">₹799<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+            <p class="mt-1 text-[11px] text-slate-400">500 XEN Credits/mo, Desk Briefs & Custom Backtests.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-xs font-bold text-amber-300">ELITE DESK</div>
-            <div class="mt-1 text-lg font-extrabold text-white">₹2,499<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
-            <p class="mt-1 text-[11px] text-slate-400">Unlimited Copilot, Multi-Asset Scanners & Priority AI.</p>
+            <div class="text-xs font-bold text-amber-300">DESK PRO</div>
+            <div class="mt-1 text-lg font-extrabold text-white">₹1,999<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+            <p class="mt-1 text-[11px] text-slate-400">2,500 XEN Credits/mo, Telegram Alerts & Priority AI.</p>
           </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-400">STUDENT PASS</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">50% OFF APEX</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">College students get full Apex (500 XEN Credits/mo) for <strong class="text-white">₹399/mo</strong> when billing opens.</p>
+          </div>
+          <span class="text-xs font-mono font-bold text-emerald-300 shrink-0">₹399/mo</span>
         </div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <h3 class="text-sm font-bold text-white">Platform Controls</h3>
+      <!-- Invite & Earn (+20 XEN Credits) -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3" id="referralCard">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Invite &amp; Earn +20 XEN Credits</h3>
+            <p class="text-[11px] text-slate-400">Share your code — both you and your friend get +20 bonus credits.</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 shrink-0">Referral</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400">Your Code</span>
+            <span id="profileRefCode" class="font-mono text-sm font-extrabold tracking-widest text-white">SIGN IN</span>
+          </div>
+          <button id="copyRefCodeBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0">Copy</button>
+        </div>
+
+        <div id="applyRefRow" class="flex items-center gap-2 pt-1">
+          <input id="applyRefInput" type="text" maxlength="16" placeholder="Have a friend's code? (e.g. XEN7A2F9)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <button id="applyRefBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition shrink-0">Apply +20</button>
+        </div>
+        <div id="refClaimedBadge" class="hidden text-xs text-emerald-400 font-semibold"></div>
+      </div>
+
+      <!-- Delta Exchange Partner Free Pro Card -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-amber-500/30" id="deltaPartnerCard">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Unlock Apex Pro Free — Delta Exchange</h3>
+            <p class="text-[11px] text-slate-400">Open a Delta Exchange account via our partner link and submit your Delta User ID to claim free Pro access.</p>
+          </div>
+          <span id="deltaClaimStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Partner Offer</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <a id="deltaOpenLinkBtn" href="https://www.delta.exchange/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 transition text-center shrink-0">1. Open Delta Exchange ↗</a>
+          <div class="flex-1 flex items-center gap-2">
+            <input id="deltaUidInput" type="text" maxlength="40" placeholder="2. Paste your Delta User ID" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+            <button id="deltaClaimBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0">Claim Pro</button>
+          </div>
+        </div>
+        <div id="deltaClaimInfo" class="hidden text-xs text-slate-300 bg-slate-900/70 border border-slate-800 rounded-xl p-2.5"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="text-sm font-bold text-white mb-1">Account & Preferences</h3>
+
+        <button id="profileThemeRow" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition text-left">
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-white">Appearance</div>
+            <div class="text-[11px] text-slate-400">Light or dark on this device</div>
+          </div>
+          <span id="profileThemeValue" class="text-xs font-bold text-blue-400">Dark</span>
+        </button>
+
+        <button id="profileTokensInfoBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition text-left">
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-white">How tokens are spent</div>
+            <div class="text-[11px] text-slate-400">What each AI action costs</div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        </button>
+        <div id="tokenCostPanel" class="hidden p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-xs text-slate-300 space-y-1.5">
+          <div class="flex justify-between"><span>Full Cloud AI Verdict</span><span class="font-mono font-bold text-white">1 token</span></div>
+          <div class="flex justify-between"><span>AI Copilot Message</span><span class="font-mono font-bold text-white">1 token</span></div>
+          <div class="flex justify-between"><span>Today's Market Read Brief</span><span class="font-mono font-bold text-white">1 token</span></div>
+          <div class="flex justify-between text-emerald-400"><span>Pro Chart, Radar, Backtester & Journal</span><span class="font-mono font-bold">Free</span></div>
+        </div>
+
         <button id="profileRulesBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition text-left">
           <div>
-            <div class="text-xs sm:text-sm font-semibold text-white">Customize Strategy & AI Rules</div>
-            <div class="text-[11px] text-slate-400">Edit EMA periods, RSI thresholds, Risk-Reward & AI personality</div>
+            <div class="text-xs sm:text-sm font-semibold text-white">Strategy & AI Rules</div>
+            <div class="text-[11px] text-slate-400">EMA periods, RSI thresholds, Risk-Reward & AI personality</div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
         </button>
@@ -892,7 +1102,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-white" id="authModalTitle">Sign In to AUREN XEN</h3>
-          <p class="text-xs text-slate-400" id="authModalSub">Access your 20 Free AI Tokens & Cloud Journal</p>
+          <p class="text-xs text-slate-400" id="authModalSub">Access your 50 Free XEN Credits & Cloud Journal</p>
         </div>
         <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -913,6 +1123,10 @@
           <label class="block text-xs font-medium text-slate-300 mb-1">Password (min 6 characters)</label>
           <input id="authPassInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
+        <div id="authRefWrap" class="hidden">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Referral Code <span class="text-slate-500">(Optional · +20 Bonus Credits)</span></label>
+          <input id="authRefInput" type="text" maxlength="16" placeholder="e.g. XEN7A2F9" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white uppercase placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
         <div id="authStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
         <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Sign In</button>
       </form>
@@ -928,14 +1142,15 @@
       customPrompt: 'Natural friendly trading mentor ki tarah baat kar (Hinglish agar user Hinglish mein pooche, English agar English mein). Practical aur disciplined reh — agar setup risky ho toh seedha WAIT bol.'
     };
 
-    const COINS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT'];
-    const BASE_PRICES = { BTCUSDT: 51200, ETHUSDT: 1640, SOLUSDT: 61, BNBUSDT: 475, XRPUSDT: 0.76 };
+    const COINS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'PAXGUSDT'];
+    const BASE_PRICES = { BTCUSDT: 51066.5, ETHUSDT: 1641.05, SOLUSDT: 61.41, BNBUSDT: 475, XRPUSDT: 0.76, PAXGUSDT: 3543.7 };
 
     const state = {
       activeTab: 'analyze',
       chartMode: 'tv',
       chartExpanded: false,
       symbol: 'BTCUSDT',
+      rwaChart: null,
       timeframe: '1h',
       candles: [],
       ticker24h: null,
@@ -956,6 +1171,7 @@
       rules: (() => { try { const s = JSON.parse(safeGet('tp_rules', 'null')); return s ? { ...DEFAULT_RULES, ...s } : { ...DEFAULT_RULES }; } catch (e) { return { ...DEFAULT_RULES }; } })(),
       user: null,
       profile: null,
+      partnerClaim: null,
       authMode: 'signin',
       guestAiUses: 0,
       theme: safeGet('ax_theme', 'dark'),
@@ -998,6 +1214,8 @@
         sun.classList.toggle('hidden', state.theme !== 'dark');
         moon.classList.toggle('hidden', state.theme === 'dark');
       }
+      const ptEl = document.getElementById('profileThemeValue');
+      if (ptEl) ptEl.textContent = state.theme === 'dark' ? 'Dark' : 'Light';
       if (state.chartMode === 'tv') loadTradingViewWidget();
       else renderCandlestickChart();
     }
@@ -1022,30 +1240,68 @@
       const signOutBtn = document.getElementById('profileSignOutBtn');
       const syncBadge = document.getElementById('journalSyncBadge');
 
+      const avatarBtn = document.getElementById('headerAvatarBtn');
+      const hdrBtn = document.getElementById('headerAuthBtn');
       if (state.user) {
-        const tokens = state.profile ? state.profile.tokens : 20;
+        const tokens = state.profile ? state.profile.tokens : 50;
         const plan = (state.profile && state.profile.plan ? state.profile.plan : 'free').toUpperCase();
-        hdrLabel.textContent = `${tokens} Tokens`;
-        nameEl.textContent = state.user.email.split('@')[0];
+        const uname = state.user.email.split('@')[0];
+        hdrLabel.textContent = `${tokens} Credits`;
+        hdrBtn.className = 'inline-flex items-center justify-center px-3 h-9 rounded-full text-xs font-mono font-bold bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 transition whitespace-nowrap';
+        if (avatarBtn) {
+          avatarBtn.classList.remove('hidden');
+          avatarBtn.classList.add('inline-flex');
+          document.getElementById('headerAvatarInitial').textContent = uname.charAt(0).toUpperCase();
+          document.getElementById('ddUserName').textContent = uname;
+          document.getElementById('ddUserEmail').textContent = state.user.email;
+          document.getElementById('ddUserPlan').textContent = `${plan} PLAN`;
+        }
+        nameEl.textContent = uname;
         planBadge.textContent = `${plan} TIER`;
         emailEl.textContent = state.user.email;
         guestCta.classList.add('hidden');
         tokenCard.classList.remove('hidden');
         signOutBtn.classList.remove('hidden');
-        document.getElementById('profileTokenCount').textContent = `${tokens} / 20`;
-        document.getElementById('profileTokenBar').style.width = `${Math.max(0, Math.min(100, (tokens / 20) * 100))}%`;
+        const maxBase = Math.max(50, tokens);
+        document.getElementById('profileTokenCount').textContent = `${tokens} Credits`;
+        document.getElementById('profileTokenBar').style.width = `${Math.max(0, Math.min(100, (tokens / maxBase) * 100))}%`;
         syncBadge.textContent = 'Cloud Synced';
         syncBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        const refCodeEl = document.getElementById('profileRefCode');
+        const applyRow = document.getElementById('applyRefRow');
+        const claimedBadge = document.getElementById('refClaimedBadge');
+        if (refCodeEl) refCodeEl.textContent = (state.profile && state.profile.referral_code) ? state.profile.referral_code : 'LOADING';
+        if (state.profile && state.profile.referred_by) {
+          if (applyRow) applyRow.classList.add('hidden');
+          if (claimedBadge) {
+            claimedBadge.textContent = `✓ Referral bonus claimed (${state.profile.referred_by})`;
+            claimedBadge.classList.remove('hidden');
+          }
+        } else {
+          if (applyRow) applyRow.classList.remove('hidden');
+          if (claimedBadge) claimedBadge.classList.add('hidden');
+        }
+        renderDeltaClaimUI();
       } else {
         hdrLabel.textContent = 'Sign In';
+        hdrBtn.className = 'inline-flex items-center justify-center px-3.5 h-9 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap';
+        if (avatarBtn) { avatarBtn.classList.add('hidden'); avatarBtn.classList.remove('inline-flex'); }
+        document.getElementById('avatarDropdown').classList.add('hidden');
         nameEl.textContent = 'AUREN XEN';
         planBadge.textContent = 'Guest';
-        emailEl.textContent = 'Sign in to claim 20 Free AI Tokens & Cloud Sync';
+        emailEl.textContent = 'Sign in to claim 50 Free XEN Credits & Cloud Sync';
         guestCta.classList.remove('hidden');
         tokenCard.classList.add('hidden');
         signOutBtn.classList.add('hidden');
         syncBadge.textContent = 'Local';
         syncBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+        const refCodeEl = document.getElementById('profileRefCode');
+        if (refCodeEl) refCodeEl.textContent = 'SIGN IN';
+        const applyRow = document.getElementById('applyRefRow');
+        const claimedBadge = document.getElementById('refClaimedBadge');
+        if (applyRow) applyRow.classList.remove('hidden');
+        if (claimedBadge) claimedBadge.classList.add('hidden');
+        renderDeltaClaimUI();
       }
     }
 
@@ -1053,10 +1309,28 @@
       if (!sb || !user) return;
       state.user = user;
       try {
-        const { data: prof } = await sb.from('profiles').select('id, email, tokens, plan').eq('id', user.id).single();
-        state.profile = prof || { id: user.id, email: user.email, tokens: 20, plan: 'free' };
+        const { data: prof } = await sb.from('profiles').select('id, email, tokens, plan, referral_code, referred_by').eq('id', user.id).single();
+        state.profile = prof || { id: user.id, email: user.email, tokens: 50, plan: 'free', referral_code: null, referred_by: null };
       } catch (e) {
-        state.profile = { id: user.id, email: user.email, tokens: 20, plan: 'free' };
+        state.profile = { id: user.id, email: user.email, tokens: 50, plan: 'free', referral_code: null, referred_by: null };
+      }
+      try {
+        const pendingRef = safeGet('ax_pending_ref', '').trim();
+        if (pendingRef && state.profile && !state.profile.referred_by) {
+          const { data: refRes } = await sb.rpc('apply_referral', { ref_code: pendingRef });
+          safeSet('ax_pending_ref', '');
+          if (refRes && refRes.ok) {
+            state.profile.tokens = (state.profile.tokens || 50) + 20;
+            state.profile.referred_by = pendingRef.toUpperCase();
+            showToast(refRes.msg || '+20 XEN Credits added!');
+          }
+        }
+      } catch (e) {}
+      try {
+        const { data: claims } = await sb.from('partner_claims').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1);
+        state.partnerClaim = (Array.isArray(claims) && claims.length) ? claims[0] : null;
+      } catch (e) {
+        state.partnerClaim = null;
       }
       try {
         const { data: rows } = await sb.from('journal_entries').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
@@ -1091,6 +1365,7 @@
           } else {
             state.user = null;
             state.profile = null;
+            state.partnerClaim = null;
             state.journal = (() => { try { return JSON.parse(safeGet('ax_journal', '[]')) || []; } catch (e) { return []; } })();
             renderJournal();
             updateAuthUI();
@@ -1102,18 +1377,15 @@
     }
 
     function checkAiTokenGate() {
-      if (state.user) {
-        const left = state.profile ? state.profile.tokens : 0;
-        if (left <= 0) {
-          showToast('0 AI Tokens left — check Plans in Profile tab.');
-          switchTab('profile');
-          return false;
-        }
-        return true;
-      }
-      if (state.guestAiUses >= 3) {
-        showToast('Sign in free to claim 20 AI Tokens!');
+      if (!state.user) {
+        showToast('Sign in free to claim 50 XEN Credits and use AI.');
         openAuthModal('signup');
+        return false;
+      }
+      const left = state.profile ? state.profile.tokens : 0;
+      if (left <= 0) {
+        showToast('0 XEN Credits left — invite a friend (+20) or check Plans.');
+        switchTab('profile');
         return false;
       }
       return true;
@@ -1136,8 +1408,10 @@
       state.authMode = mode;
       const isUp = mode === 'signup';
       document.getElementById('authModalTitle').textContent = isUp ? 'Create Free Account' : 'Sign In to AUREN XEN';
-      document.getElementById('authModalSub').textContent = isUp ? 'Get 20 Free AI Tokens + Cloud Journal Sync' : 'Access your AI Tokens & Cloud Journal';
-      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Claim 20 Tokens' : 'Sign In';
+      document.getElementById('authModalSub').textContent = isUp ? 'Get 50 Free XEN Credits + Cloud Journal Sync' : 'Access your XEN Credits & Cloud Journal';
+      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Claim 50 Credits' : 'Sign In';
+      const refWrap = document.getElementById('authRefWrap');
+      if (refWrap) refWrap.classList.toggle('hidden', !isUp);
       document.getElementById('authTabSignIn').className = `py-2 rounded-lg text-xs font-bold transition ${!isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
       document.getElementById('authTabSignUp').className = `py-2 rounded-lg text-xs font-bold transition ${isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
       const msg = document.getElementById('authStatusMsg');
@@ -1171,8 +1445,11 @@
     function loadTradingViewWidget() {
       const container = document.getElementById('tvAdvancedChart');
       const tvInterval = state.timeframe === '15m' ? '15' : state.timeframe === '1h' ? '60' : state.timeframe === '4h' ? '240' : 'D';
+      const tvSym = state.rwaChart ? state.rwaChart.tvSymbol : `BINANCE:${state.symbol}`;
       const titleEl = document.getElementById('chartCleanTitle');
-      if (titleEl) titleEl.textContent = `BINANCE:${state.symbol} • ${state.timeframe.toUpperCase()}`;
+      if (titleEl) titleEl.textContent = state.rwaChart
+        ? `${state.rwaChart.label} • ${state.timeframe.toUpperCase()}`
+        : `BINANCE:${state.symbol} • ${state.timeframe.toUpperCase()}`;
       container.innerHTML = '';
       const isLight = state.theme === 'light';
 
@@ -1181,7 +1458,7 @@
           new window.TradingView.widget({
             container_id: 'tvAdvancedChart',
             autosize: true,
-            symbol: `BINANCE:${state.symbol}`,
+            symbol: tvSym,
             interval: tvInterval,
             timezone: 'Asia/Kolkata',
             theme: isLight ? 'light' : 'dark',
@@ -1555,13 +1832,13 @@
           const pct = parseFloat(t.priceChangePercent);
           const col = pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
           return `<button type="button" data-pick="${t.symbol}" class="radar-coin w-full py-3 flex items-center justify-between hover:bg-slate-800/40 px-2 rounded-xl transition">
-            <div class="text-left"><div class="text-sm font-bold text-white">${t.symbol.replace('USDT', '')}</div><div class="text-[10px] text-slate-400">${t.symbol}</div></div>
+            <div class="text-left"><div class="text-sm font-bold text-white">${t.symbol === 'PAXGUSDT' ? 'GOLD (PAXG)' : t.symbol.replace('USDT', '')}</div><div class="text-[10px] text-slate-400">${t.symbol}</div></div>
             <div class="text-right font-mono"><div class="text-sm font-bold text-white">${fmtPrice(parseFloat(t.lastPrice))}</div><div class="text-xs font-semibold ${col}">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</div></div>
           </button>`;
         }).join('');
       } catch (e) {
         container.innerHTML = COINS.map(sym => `<button type="button" data-pick="${sym}" class="radar-coin w-full py-3 flex items-center justify-between hover:bg-slate-800/40 px-2 rounded-xl transition">
-          <div class="text-left"><div class="text-sm font-bold text-white">${sym.replace('USDT', '')}</div><div class="text-[10px] text-slate-400">${sym}</div></div>
+          <div class="text-left"><div class="text-sm font-bold text-white">${sym === 'PAXGUSDT' ? 'GOLD (PAXG)' : sym.replace('USDT', '')}</div><div class="text-[10px] text-slate-400">${sym}</div></div>
           <div class="text-right font-mono"><div class="text-sm font-bold text-white">${fmtPrice(BASE_PRICES[sym])}</div><div class="text-xs text-slate-400">Preview</div></div>
         </button>`).join('');
       }
@@ -1862,6 +2139,7 @@
       if (fTag) fTag.textContent = ind.volRatio >= 1.2 ? 'INFLOW' : 'STEADY';
       const mTag = document.getElementById('laneMacroTag');
       if (mTag) mTag.textContent = ind.atrPct > 2.2 ? 'HIGH ATR' : 'CONTROLLED';
+      if (typeof updateRiskCalculator === 'function') updateRiskCalculator();
     }
 
     function setVerdictPill(bias) {
@@ -2084,12 +2362,25 @@ Respond naturally to the user's latest message: "${text}"`;
     });
 
     document.getElementById('coinSelector').addEventListener('click', (e) => {
+      const rwaBtn = e.target.closest('.rwa-btn');
+      if (rwaBtn) {
+        state.rwaChart = { tvSymbol: rwaBtn.dataset.rwa, label: rwaBtn.dataset.label };
+        document.querySelectorAll('.coin-btn, .rwa-btn').forEach(b => {
+          b.classList.toggle('tab-active', b === rwaBtn);
+          b.classList.toggle('bg-slate-900/80', b !== rwaBtn);
+          b.classList.toggle('text-slate-300', b !== rwaBtn);
+        });
+        setChartMode('tv');
+        showToast(`${rwaBtn.dataset.label} Pro Chart loaded`);
+        return;
+      }
       const btn = e.target.closest('.coin-btn');
       if (!btn) return;
+      state.rwaChart = null;
       state.symbol = btn.dataset.symbol;
       state.candles = [];
       state.customVerdictActive = false;
-      document.querySelectorAll('.coin-btn').forEach(b => {
+      document.querySelectorAll('.coin-btn, .rwa-btn').forEach(b => {
         b.classList.toggle('tab-active', b === btn);
         b.classList.toggle('bg-slate-900/80', b !== btn);
         b.classList.toggle('text-slate-300', b !== btn);
@@ -2278,11 +2569,13 @@ Respond naturally to the user's latest message: "${text}"`;
       msg.classList.add('hidden');
       try {
         if (state.authMode === 'signup') {
+          const refInput = (document.getElementById('authRefInput')?.value || '').trim().toUpperCase();
+          if (refInput) safeSet('ax_pending_ref', refInput);
           const { data, error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
           if (data && data.session) {
             closeModal('authModal');
-            showToast('Welcome! 20 Free AI Tokens credited.');
+            showToast('Welcome! 50 Free XEN Credits credited.');
           } else {
             msg.textContent = 'Account created! Check your email inbox (or spam) to confirm, then Sign In.';
             msg.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
@@ -2296,6 +2589,108 @@ Respond naturally to the user's latest message: "${text}"`;
       } catch (err) {
         msg.textContent = err.message || 'Authentication failed.';
         msg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderDeltaClaimUI() {
+      const badge = document.getElementById('deltaClaimStatusBadge');
+      const info = document.getElementById('deltaClaimInfo');
+      const input = document.getElementById('deltaUidInput');
+      if (!badge || !info) return;
+      if (state.user && state.partnerClaim) {
+        const st = (state.partnerClaim.status || 'pending').toUpperCase();
+        badge.textContent = st === 'APPROVED' ? 'PRO ACTIVE' : 'PENDING REVIEW';
+        badge.className = st === 'APPROVED'
+          ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0'
+          : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0';
+        info.innerHTML = `Submitted Delta UID: <strong class="font-mono text-white">${escapeHtml(state.partnerClaim.exchange_uid)}</strong> · Status: <strong class="text-amber-300">${escapeHtml(st)}</strong>`;
+        info.classList.remove('hidden');
+        if (input && !input.value) input.value = state.partnerClaim.exchange_uid;
+      } else {
+        badge.textContent = 'Partner Offer';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+        info.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('copyRefCodeBtn').addEventListener('click', async () => {
+      if (!state.user || !state.profile || !state.profile.referral_code) {
+        showToast('Sign in first to get your referral code.');
+        openAuthModal('signup');
+        return;
+      }
+      const code = state.profile.referral_code;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(code);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(`Copied ${code}! Share with friends for +20 credits.`);
+      } catch (e) {
+        showToast(`Your code: ${code}`);
+      }
+    });
+
+    document.getElementById('applyRefBtn').addEventListener('click', async () => {
+      if (!state.user || !sb) {
+        showToast('Sign in on the live app to apply a referral code.');
+        openAuthModal('signin');
+        return;
+      }
+      const code = (document.getElementById('applyRefInput').value || '').trim().toUpperCase();
+      if (!code) { showToast('Enter a valid referral code first.'); return; }
+      const btn = document.getElementById('applyRefBtn');
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.rpc('apply_referral', { ref_code: code });
+        if (error) throw error;
+        if (data && data.ok) {
+          state.profile.tokens = (state.profile.tokens || 0) + 20;
+          state.profile.referred_by = code;
+          document.getElementById('applyRefInput').value = '';
+          updateAuthUI();
+          showToast(data.msg || '+20 XEN Credits added to both accounts!');
+        } else {
+          showToast((data && data.msg) || 'Could not apply referral code.');
+        }
+      } catch (err) {
+        showToast(err.message || 'Referral check failed.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('deltaClaimBtn').addEventListener('click', async () => {
+      if (!state.user || !sb) {
+        showToast('Sign in first to claim Delta Exchange Free Pro.');
+        openAuthModal('signup');
+        return;
+      }
+      const uid = (document.getElementById('deltaUidInput').value || '').trim();
+      if (uid.length < 3) { showToast('Enter your valid Delta Exchange User ID.'); return; }
+      const btn = document.getElementById('deltaClaimBtn');
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.from('partner_claims').insert({
+          user_id: state.user.id,
+          partner_name: 'Delta Exchange',
+          exchange_uid: uid,
+          status: 'pending'
+        }).select().single();
+        if (error) throw error;
+        state.partnerClaim = data || { exchange_uid: uid, status: 'pending' };
+        renderDeltaClaimUI();
+        showToast('Delta User ID submitted! Pro activates after quick verification.');
+      } catch (err) {
+        showToast(err.message || 'Could not submit claim.');
       } finally {
         btn.disabled = false;
       }
@@ -2372,6 +2767,124 @@ Respond naturally to the user's latest message: "${text}"`;
       if (state.showingApp) showLandingPage();
       else showAppShell();
     });
+
+    // Live Trading Sessions Clock (IST)
+    function updateTradingSessions() {
+      const now = new Date();
+      const istStr = now.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+      const clockEl = document.getElementById('istClockLabel');
+      if (clockEl) clockEl.textContent = `${istStr} IST`;
+      const rdEl = document.getElementById('todaysReadDate');
+      if (rdEl) rdEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      // Sessions in UTC hours: Asia 00:00-09:00, Europe/London 07:00-16:00, US/New York 13:00-22:00
+      const utcSec = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
+      const fmtCd = (sec) => {
+        const s = ((sec % 86400) + 86400) % 86400;
+        const h = String(Math.floor(s / 3600)).padStart(2, '0');
+        const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${h}:${m}:${ss}`;
+      };
+      const sessions = [
+        { name: 'Asia · Tokyo', open: 0, close: 9 * 3600 },
+        { name: 'Europe · London', open: 7 * 3600, close: 16 * 3600 },
+        { name: 'US · New York', open: 13 * 3600, close: 22 * 3600 }
+      ];
+      let active = sessions.find(s => utcSec >= s.open && utcSec < s.close) || sessions[0];
+      let next = sessions.find(s => s.open > utcSec) || sessions[0];
+      if (next.name === active.name) next = sessions[(sessions.indexOf(active) + 1) % sessions.length];
+
+      const nowN = document.getElementById('sessionNowName');
+      const nowT = document.getElementById('sessionNowTimer');
+      const nxtN = document.getElementById('sessionNextName');
+      const nxtT = document.getElementById('sessionNextTimer');
+      if (nowN) {
+        nowN.textContent = active.name;
+        nowT.textContent = utcSec >= active.open && utcSec < active.close
+          ? `closes in ${fmtCd(active.close - utcSec)}`
+          : `opens in ${fmtCd(active.open - utcSec)}`;
+        nxtN.textContent = next.name;
+        nxtT.textContent = `opens in ${fmtCd(next.open - utcSec)}`;
+      }
+    }
+
+    // Today's Read (1 Token AI Daily Brief)
+    document.getElementById('getTodaysReadBtn').addEventListener('click', async () => {
+      if (!state.indicators) return;
+      if (!checkAiTokenGate()) return;
+      const btn = document.getElementById('getTodaysReadBtn');
+      const txt = document.getElementById('todaysReadBtnText');
+      btn.disabled = true; txt.textContent = 'Reading market...';
+      try {
+        const prompt = `Give a sharp, institutional 3-bullet "Today's Read" crypto market brief (max 70 words total): what moved, what is driving sentiment, and the key BTC level to watch today.
+${buildMarketContext()}`;
+        const reply = await callCloudAI(prompt);
+        await deductAiToken();
+        const body = document.getElementById('todaysReadBody');
+        body.className = 'text-xs text-slate-200 leading-relaxed whitespace-pre-line';
+        body.textContent = reply;
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false; txt.textContent = "Refresh today's read";
+      }
+    });
+
+    // Top-Right Avatar Dropdown & Profile Rows
+    const ddEl = document.getElementById('avatarDropdown');
+    document.getElementById('headerAvatarBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      ddEl.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#avatarDropdown') && !e.target.closest('#headerAvatarBtn')) {
+        ddEl.classList.add('hidden');
+      }
+    });
+    document.getElementById('ddOpenAccount').addEventListener('click', () => { ddEl.classList.add('hidden'); showAppShell(); switchTab('profile'); });
+    document.getElementById('ddOpenJournal').addEventListener('click', () => { ddEl.classList.add('hidden'); showAppShell(); switchTab('automate'); });
+    document.getElementById('ddOpenRules').addEventListener('click', () => { ddEl.classList.add('hidden'); syncRulesInputs(); openModal('rulesModal'); });
+    document.getElementById('ddSignOut').addEventListener('click', async () => {
+      ddEl.classList.add('hidden');
+      if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+      showToast('Signed out.');
+    });
+    document.getElementById('profileThemeRow').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+    document.getElementById('profileTokensInfoBtn').addEventListener('click', () => {
+      document.getElementById('tokenCostPanel').classList.toggle('hidden');
+    });
+
+    // Live Risk & Position Size Calculator + Discipline Gate
+    function updateRiskCalculator() {
+      const cap = Math.max(10, parseFloat(document.getElementById('riskCapitalInput').value) || 1000);
+      const pct = Math.max(0.1, Math.min(25, parseFloat(document.getElementById('riskPctInput').value) || 1));
+      const maxRisk = cap * (pct / 100);
+      document.getElementById('calcMaxRisk').textContent = `$${maxRisk.toFixed(2)}`;
+      const ind = state.indicators;
+      if (ind && ind.entry && ind.sl) {
+        const slDistPct = Math.abs(ind.entry - ind.sl) / ind.entry;
+        const posUsd = slDistPct > 0.0005 ? maxRisk / slDistPct : maxRisk * 10;
+        const qty = posUsd / ind.entry;
+        document.getElementById('calcPosSize').textContent = `$${Math.round(posUsd).toLocaleString()} (${qty.toFixed(3)} ${state.symbol.replace('USDT', '')})`;
+      }
+    }
+    document.getElementById('riskCapitalInput').addEventListener('input', updateRiskCalculator);
+    document.getElementById('riskPctInput').addEventListener('input', updateRiskCalculator);
+    document.getElementById('disciplineChecks').addEventListener('change', () => {
+      const checked = document.querySelectorAll('.disc-chk:checked').length;
+      const badge = document.getElementById('disciplineStatusBadge');
+      if (checked === 3) {
+        badge.textContent = 'DISCIPLINED • READY';
+        badge.className = 'text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else {
+        badge.textContent = `${checked}/3 CHECKED • WAIT`;
+        badge.className = 'text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+    });
+
+    updateTradingSessions();
+    setInterval(updateTradingSessions, 1000);
 
     // Init
     lucide.createIcons();
