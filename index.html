@@ -4,7 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>AUREN XEN — AI Trading Intelligence v4</title>
+  <title>AUREN XEN — AI Trading Intelligence</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AUREN XEN" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="icon" type="image/png" href="/icon-512.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
@@ -1065,6 +1072,14 @@
 
       <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-2.5">
         <h3 class="text-sm font-bold text-white mb-1">Account & Preferences</h3>
+
+        <button id="installPwaRow" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/35 transition text-left">
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-white">Install AUREN XEN App</div>
+            <div class="text-[11px] text-slate-300">Add to Home Screen for fullscreen mobile &amp; tablet mode</div>
+          </div>
+          <span id="installPwaStatus" class="text-xs font-bold text-blue-400 shrink-0">Install</span>
+        </button>
 
         <button id="profileThemeRow" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 transition text-left">
           <div>
@@ -3383,6 +3398,51 @@ ${buildMarketContext()}`;
     applyTheme(state.theme);
     syncRulesInputs();
     renderJournal();
+    // PWA Service Worker & 1-Tap Install Prompt
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const updateInstallBadge = () => {
+      const st = document.getElementById('installPwaStatus');
+      if (!st) return;
+      if (isStandaloneApp()) {
+        st.textContent = 'Installed ✓';
+        st.className = 'text-xs font-bold text-emerald-400 shrink-0';
+      }
+    };
+    updateInstallBadge();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const st = document.getElementById('installPwaStatus');
+      if (st && !isStandaloneApp()) st.textContent = 'Install Now';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallBadge();
+      showToast('AUREN XEN App installed on your device!');
+    });
+    const installRowBtn = document.getElementById('installPwaRow');
+    if (installRowBtn) {
+      installRowBtn.addEventListener('click', async () => {
+        if (isStandaloneApp()) { showToast('AUREN XEN is already running as an installed app!'); return; }
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const res = await deferredInstallPrompt.userChoice;
+            if (res && res.outcome === 'accepted') showToast('Installing AUREN XEN App...');
+          } catch (e) {}
+          deferredInstallPrompt = null;
+        } else {
+          showToast('Tap browser menu (⋮) → "Install app" or "Add to Home screen".');
+        }
+      });
+    }
+
     initSupabaseSession();
     startEarthGlobeLoop();
     fetchMarketData(false);
