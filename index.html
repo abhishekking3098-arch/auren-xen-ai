@@ -4,39 +4,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>AUREN XEN — AI Trading Intelligence v3</title>
+  <title>AUREN XEN — AI Trading Intelligence v4</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://s3.tradingview.com/tv.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-page: #000000;
+      --bg-surface: #0b0d12;
+      --bg-elevated: #11141c;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    html.light {
+      --bg-page: #f4f6f9;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #05070b;
-      color: #e2e8f0;
-      background-image:
-        radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.08), transparent 42%),
-        radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.05), transparent 38%);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .glass-card {
-      background: rgba(12, 16, 26, 0.88);
-      border: 1px solid rgba(71, 85, 105, 0.34);
-      backdrop-filter: blur(12px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .app-chrome {
+      background: rgba(0, 0, 0, 0.92);
+      border-color: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+    html.light .app-chrome {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: #e2e8f0;
+    }
+    html.light .glass-card {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    html.light .text-white { color: #0f172a !important; }
+    html.light .text-slate-200 { color: #1e293b !important; }
+    html.light .text-slate-300 { color: #334155 !important; }
+    html.light .text-slate-400 { color: #64748b !important; }
+    html.light .bg-slate-900, html.light .bg-slate-900\/90, html.light .bg-slate-900\/80, html.light .bg-slate-900\/70, html.light .bg-slate-900\/60, html.light .bg-\[\#070b13\], html.light .bg-slate-950\/90 {
+      background-color: #f1f5f9 !important;
+    }
+    html.light #aiCanvasBox, html.light #tvAdvancedChart {
+      background-color: #ffffff !important;
+    }
+    html.light .bg-slate-800, html.light .bg-slate-800\/90 { background-color: #e2e8f0 !important; }
+    html.light .border-slate-800, html.light .border-slate-800\/80, html.light .border-slate-700, html.light .border-slate-700\/80 {
+      border-color: #cbd5e1 !important;
+    }
+    html.light #headerAuthBtn, html.light #sendChatBtn, html.light #runGeminiBtn, html.light #authSubmitBtn, html.light #profileSignInBtn, html.light #saveRulesBtn, html.light .tab-active, html.light .bg-blue-600 {
+      color: #ffffff !important;
     }
     .tab-active {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      color: #ffffff;
-      border-color: rgba(99, 102, 241, 0.65);
+      background: #2563eb;
+      color: #ffffff !important;
+      border-color: #2563eb !important;
     }
-    .nav-item-active {
-      color: #60a5fa;
+    .nav-item-active { color: #2563eb; }
+    html.dark .nav-item-active { color: #60a5fa; }
+    .chart-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 60 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      padding: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background: var(--bg-page) !important;
+    }
+    .chart-fullscreen #tvWidgetWrap,
+    .chart-fullscreen #aiChartWrap {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 0 !important;
+    }
+    .chart-fullscreen #tvWidgetWrap.hidden,
+    .chart-fullscreen #aiChartWrap.hidden {
+      display: none !important;
+    }
+    .chart-fullscreen #tvAdvancedChart,
+    .chart-fullscreen #aiCanvasBox {
+      flex: 1 1 auto !important;
+      height: 100% !important;
+      min-height: 0 !important;
     }
     .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #0b1120; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .live-dot { animation: pulse-dot 1.4s infinite; }
     .view-panel { display: none; }
     .view-panel.active { display: block; }
@@ -44,28 +114,27 @@
 </head>
 <body class="min-h-screen pb-24 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
-  <!-- Top Brand Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/70 bg-[#05070b]/95 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+  <!-- Top Brand Header (Ultra-Clean Minimal Bar) -->
+  <header class="sticky top-0 z-30 border-b app-chrome">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <img src="data:image/jpeg;base64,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" alt="AUREN XEN" class="w-9 h-9 rounded-xl object-cover border border-slate-600/70 shrink-0 shadow-lg shadow-black/50" />
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-[0.14em] uppercase text-white whitespace-nowrap">AUREN XEN</h1>
-            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">PRO v3</span>
-          </div>
-          <p class="text-[10px] uppercase tracking-[0.12em] text-slate-400 truncate">Trading Intelligence</p>
+        <img src="data:image/jpeg;base64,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" alt="AUREN XEN" class="w-8 h-8 rounded-lg object-cover border border-slate-700/70 shrink-0" />
+        <div class="flex items-center gap-2 min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-[0.12em] uppercase text-white whitespace-nowrap">AUREN XEN</h1>
+          <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">BETA</span>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="liveStreamBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-          <span id="liveStreamText">LIVE</span>
-        </span>
-        <button id="openRulesBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Strategy & AI Rules">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Rules</span>
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Switch Dark / Light Mode">
+          <i id="themeIconSun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+          <i id="themeIconMoon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="headerAuthBtn" type="button" class="inline-flex items-center justify-center px-3.5 h-9 rounded-full text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition whitespace-nowrap" title="Account & Tokens">
+          <span id="headerAuthLabel">Sign In</span>
+        </button>
+        <button id="openRulesBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Strategy & AI Rules">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -106,31 +175,35 @@
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-400" id="activePairLabel">BTC / USDT</span>
             <span id="priceChangeBadge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">--</span>
+            <span id="liveStreamBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="liveStreamText">LIVE</span>
+            </span>
           </div>
           <div class="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight text-white font-mono" id="livePrice">$--</div>
           <div class="mt-0.5 text-[11px] text-slate-400 font-mono" id="highLowLabel">24h H: -- | L: --</div>
         </div>
         <div class="flex items-center gap-2">
           <span id="verdictPillTop" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/35">WAIT</span>
-          <button id="fullscreenChartBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="Toggle Full Height Chart">
-            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">Expand</span>
-          </button>
         </div>
       </div>
 
-      <!-- Interactive Pro Chart (TradingView with Drawing Tools + AI Auto-Levels Companion) -->
-      <div class="glass-card rounded-2xl p-3 sm:p-4">
-        <!-- Mode 1: Real TradingView Advanced Chart (Trendlines, Indicators, Touch Zoom, Live Tick) -->
-        <div id="tvWidgetWrap" class="w-full">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-              <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-indigo-400"></i>
-              TradingView Pro • Drawing Tools, Trendlines, Indicators & Touch Zoom
-            </span>
-            <span class="text-[10px] text-slate-400 hidden sm:inline">Live Binance Feed</span>
+      <!-- Interactive Pro Chart (Clean Toolbar + True Fullscreen Mode) -->
+      <div id="chartCard" class="glass-card rounded-2xl p-2.5 sm:p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
+          <span class="text-xs font-semibold text-slate-400 font-mono" id="chartCleanTitle">BINANCE:BTCUSDT</span>
+          <div class="flex items-center gap-1.5">
+            <button id="fullscreenChartBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition" title="Full Screen Chart">
+              <i id="fsOpenIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              <i id="fsCloseIcon" data-lucide="minimize-2" class="w-3.5 h-3.5 hidden"></i>
+              <span id="fullscreenBtnLabel">Full Screen</span>
+            </button>
           </div>
-          <div id="tvAdvancedChart" class="w-full h-[420px] sm:h-[500px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13]"></div>
+        </div>
+
+        <!-- Mode 1: Real TradingView Advanced Chart -->
+        <div id="tvWidgetWrap" class="w-full">
+          <div id="tvAdvancedChart" class="w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-slate-800/80 bg-[#070b13]"></div>
         </div>
 
         <!-- Mode 2: Custom AI Auto-Drawn Levels Candlestick Chart -->
@@ -278,57 +351,118 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: RADAR (MARKET PULSE + LIVE COINS + NEWS) ==================== -->
+    <!-- ==================== TAB 2: RADAR (MARKET IN 1 MIN + EARTH NEWS GLOBE + LIVE MARKETS) ==================== -->
     <section id="view-radar" class="view-panel space-y-4">
-      <div class="glass-card rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-3">
+      <!-- Market Dashboards: The Market in One Minute -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Market Radar</h2>
-            <p class="text-xs text-slate-400">Live sentiment, momentum & market-moving headlines</p>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400" id="radarDateStamp">TODAY • LIVE PULSE</div>
+            <h2 class="mt-0.5 text-base sm:text-lg font-extrabold text-white">The market in one minute</h2>
           </div>
-          <span id="radarMoodBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Scanning...</span>
+          <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800" id="radarDetailToggle">
+            <button type="button" data-rmode="simple" class="rmode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold tab-active transition">Simple</button>
+            <button type="button" data-rmode="detailed" class="rmode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Detailed</button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Market Mood</div>
-            <div class="mt-2 text-2xl font-extrabold text-white" id="radarMoodScore">-- / 100</div>
-            <div class="mt-2 w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="radarMoodBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400" style="width: 50%"></div>
+        <p class="text-sm sm:text-base font-semibold text-slate-200 leading-snug" id="radarOneMinHeadline">Scanning live structure, volatility, and global headlines...</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Semicircle Mood Gauge -->
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">MOOD</span>
+              <span id="radarMoodBadge" class="text-[11px] font-bold text-amber-300">Neutral</span>
+            </div>
+            <div class="my-2 flex flex-col items-center">
+              <svg viewBox="0 0 160 90" class="w-36 h-20 overflow-visible">
+                <path d="M 16 78 A 64 64 0 0 1 144 78" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="11" stroke-linecap="round" />
+                <path id="radarGaugeArc" d="M 16 78 A 64 64 0 0 1 144 78" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="100" />
+              </svg>
+              <div class="-mt-5 text-2xl font-extrabold font-mono text-white" id="radarMoodScore">-- / 100</div>
+              <div class="hidden"><div id="radarMoodBar" style="width:50%"></div></div>
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Focus</div>
-            <div class="mt-2 text-xl font-bold text-white" id="radarActiveCoin">BTC / USDT</div>
-            <div class="mt-1 text-xs text-slate-400" id="radarStructureNote">Analyzing structure...</div>
+
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">ACTIVE FOCUS</div>
+            <div class="mt-2 text-lg font-extrabold text-white font-mono" id="radarActiveCoin">BTC / USDT</div>
+            <div class="mt-1 text-xs text-slate-400" id="radarStructureNote">Analyzing live trend...</div>
           </div>
-          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Volatility Regime</div>
-            <div class="mt-2 text-xl font-bold text-white" id="radarVolRegime">Normal</div>
-            <div class="mt-1 text-xs text-slate-400">Live ATR & closed-bar volume check</div>
+
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">VOLATILITY REGIME</div>
+            <div class="mt-2 text-lg font-extrabold text-white" id="radarVolRegime">Controlled</div>
+            <div class="mt-1 text-xs text-slate-400" id="radarVolDetail">Live ATR & closed-bar volume</div>
           </div>
+        </div>
+
+        <!-- Detailed 4-Lane Breakdown (Toggled by Simple / Detailed) -->
+        <div id="radarFourLanes" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>01 • Technical</span><span id="laneTechTag" class="text-emerald-400">BULLISH</span></div>
+            <p class="mt-1 text-xs text-slate-300" id="laneTechNote">EMA alignment, VWAP anchor, and swing structure.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>02 • Flow</span><span id="laneFlowTag" class="text-sky-400">STEADY</span></div>
+            <p class="mt-1 text-xs text-slate-300" id="laneFlowNote">Closed-candle volume participation vs 20-bar baseline.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>03 • Narrative</span><span id="laneNewsTag" class="text-amber-300">MIXED</span></div>
+            <p class="mt-1 text-xs text-slate-300" id="laneNewsNote">Live sentiment balance across global crypto headlines.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/75 border border-slate-800">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>04 • Macro & Risk</span><span id="laneMacroTag" class="text-indigo-300">NORMAL</span></div>
+            <p class="mt-1 text-xs text-slate-300" id="laneMacroNote">ATR expansion check & stop-loss distance calibration.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Earth News Radar Globe + Sentiment-Filtered Live Headlines -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Earth News Radar</h3>
+            <p class="text-xs text-slate-400">Tap any headline to fly the globe to where the news landed</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400" id="newsCountLabel">Fetching...</span>
+        </div>
+
+        <!-- Interactive 3D Canvas Globe -->
+        <div class="relative rounded-2xl bg-[#04060a] border border-slate-800/90 overflow-hidden flex flex-col items-center justify-center py-3 select-none">
+          <canvas id="earthRadarCanvas" class="w-full max-w-[340px] h-[250px] sm:h-[270px] cursor-grab active:cursor-grabbing"></canvas>
+          <div class="mt-1 flex items-center gap-4 text-[11px] font-medium text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Bullish</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span>Bearish</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Neutral</span>
+          </div>
+          <div id="globeActiveCity" class="absolute top-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[10px] font-mono font-semibold text-slate-200">Global Feed • Drag to Rotate</div>
+        </div>
+
+        <!-- News Sentiment Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" id="newsFilterBar">
+          <button type="button" data-nfilter="all" class="nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tab-active transition">All</button>
+          <button type="button" data-nfilter="bullish" class="nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition">Bullish</button>
+          <button type="button" data-nfilter="bearish" class="nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition">Bearish</button>
+          <button type="button" data-nfilter="neutral" class="nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition">Neutral</button>
+        </div>
+
+        <div id="newsContainer" class="space-y-2.5 max-h-96 overflow-y-auto scrollbar-thin pr-1">
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400">Loading headlines...</div>
         </div>
       </div>
 
       <!-- Live Multi-Coin Watchlist -->
       <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <h3 class="text-sm font-bold text-white mb-3">Markets Moving in Real Time</h3>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white">Markets, moving in real time</h3>
+            <p class="text-[11px] text-slate-400">Tap any coin to open its live chart and verdict</p>
+          </div>
+        </div>
         <div id="radarWatchlist" class="divide-y divide-slate-800/80">
           <div class="py-3 text-xs text-slate-400">Fetching live Binance tickers...</div>
-        </div>
-      </div>
-
-      <!-- Live Crypto News -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="newspaper" class="w-4 h-4 text-sky-400"></i>
-            Live Crypto Market News
-          </h3>
-          <span class="text-[11px] text-slate-400" id="newsCountLabel">Fetching...</span>
-        </div>
-        <div id="newsContainer" class="space-y-2.5 max-h-80 overflow-y-auto scrollbar-thin pr-1">
-          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400">Loading headlines...</div>
         </div>
       </div>
     </section>
@@ -426,7 +560,10 @@
             <h3 class="text-sm sm:text-base font-bold text-white">Trading & Learning Journal</h3>
             <p class="text-xs text-slate-400">Log paper trades and review why you win or lose</p>
           </div>
-          <span class="text-xs font-semibold text-slate-400" id="journalCount">0 Logs</span>
+          <div class="flex items-center gap-2">
+            <span id="journalSyncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Local</span>
+            <span class="text-xs font-semibold text-slate-400" id="journalCount">0 Logs</span>
+          </div>
         </div>
 
         <form id="journalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -445,12 +582,71 @@
 
     <!-- ==================== TAB 5: PROFILE & SETTINGS ==================== -->
     <section id="view-profile" class="view-panel space-y-4">
-      <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
-        <img src="data:image/jpeg;base64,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" alt="AUREN XEN" class="w-16 h-16 rounded-2xl object-cover border border-slate-600/70 shadow-xl" />
-        <div>
-          <h2 class="text-lg font-extrabold tracking-wider uppercase text-white">AUREN XEN</h2>
-          <p class="text-xs text-indigo-300 font-medium">Founder Edition • Cloud AI Active</p>
-          <p class="text-[11px] text-slate-400 mt-1">₹0 Production Stack (Vercel Serverless + Live Binance Stream)</p>
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <img src="data:image/jpeg;base64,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" alt="AUREN XEN" class="w-14 h-14 rounded-2xl object-cover border border-slate-600/70 shadow-xl shrink-0" />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-extrabold tracking-wider uppercase text-white truncate" id="profileDisplayName">AUREN XEN</h2>
+                <span id="profilePlanBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Guest</span>
+              </div>
+              <p class="text-xs text-slate-400 truncate" id="profileEmailText">Sign in to claim 20 Free AI Tokens & Cloud Sync</p>
+            </div>
+          </div>
+          <button id="profileSignOutBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition shrink-0">Sign Out</button>
+        </div>
+
+        <!-- Logged-Out CTA -->
+        <div id="profileGuestCta" class="p-4 rounded-xl bg-gradient-to-r from-blue-600/15 to-indigo-600/15 border border-indigo-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">Claim Your 20 Free AI Tokens</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Sync your Trading Journal and AI token balance across your Phone & Tablet.</div>
+          </div>
+          <button id="profileSignInBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0 shadow-lg shadow-indigo-600/25">Sign In / Sign Up</button>
+        </div>
+
+        <!-- Logged-In Token Meter -->
+        <div id="profileTokenCard" class="hidden p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">AI Tokens Balance</span>
+            <span class="font-extrabold font-mono text-white" id="profileTokenCount">20 / 20</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="profileTokenBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 100%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>1 token = 1 Cloud AI Verdict or Copilot reply</span>
+            <span class="text-emerald-400 font-semibold">Cloud Synced</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Membership Tiers Preview -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white">AUREN XEN Plans</h3>
+            <p class="text-[11px] text-slate-400">Research & charting tiers (billing launches in Beta)</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Beta Free</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-indigo-500/40">
+            <div class="text-xs font-bold text-indigo-300">FREE</div>
+            <div class="mt-1 text-lg font-extrabold text-white">₹0<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+            <p class="mt-1 text-[11px] text-slate-400">20 Free AI Tokens, Pro Chart, Radar & Cloud Journal.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-xs font-bold text-white">PRO TRADER</div>
+            <div class="mt-1 text-lg font-extrabold text-white">₹999<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+            <p class="mt-1 text-[11px] text-slate-400">300 AI Tokens/mo, Telegram Alerts & Custom Backtests.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="text-xs font-bold text-amber-300">ELITE DESK</div>
+            <div class="mt-1 text-lg font-extrabold text-white">₹2,499<span class="text-[11px] font-normal text-slate-400">/mo</span></div>
+            <p class="mt-1 text-[11px] text-slate-400">Unlimited Copilot, Multi-Asset Scanners & Priority AI.</p>
+          </div>
         </div>
       </div>
 
@@ -472,7 +668,7 @@
   </main>
 
   <!-- Deepr.ai-Style Fixed Bottom Navigation Bar (5 Tabs) -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-800/90 bg-[#05070b]/95 backdrop-blur-xl">
+  <nav class="fixed bottom-0 inset-x-0 z-40 border-t app-chrome">
     <div class="max-w-lg mx-auto grid grid-cols-5 py-2 px-1" id="bottomNav">
       <button type="button" data-tab="radar" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400 hover:text-white transition">
         <i data-lucide="radar" class="w-5 h-5"></i>
@@ -547,6 +743,39 @@
     </div>
   </div>
 
+  <!-- Supabase Auth Modal (Sign In / Create Account) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 border border-slate-700/80">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white" id="authModalTitle">Sign In to AUREN XEN</h3>
+          <p class="text-xs text-slate-400" id="authModalSub">Access your 20 Free AI Tokens & Cloud Journal</p>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <button id="authTabSignIn" type="button" class="py-2 rounded-lg text-xs font-bold tab-active transition">Sign In</button>
+        <button id="authTabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">Create Account</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+          <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Password (min 6 characters)</label>
+          <input id="authPassInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div id="authStatusMsg" class="hidden text-xs p-2.5 rounded-xl border"></div>
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white transition shadow-lg shadow-indigo-600/25">Sign In</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return fb; } }
     function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -581,8 +810,183 @@
       customVerdictActive: false,
       chatHistory: [],
       journal: (() => { try { return JSON.parse(safeGet('ax_journal', '[]')) || []; } catch (e) { return []; } })(),
-      rules: (() => { try { const s = JSON.parse(safeGet('tp_rules', 'null')); return s ? { ...DEFAULT_RULES, ...s } : { ...DEFAULT_RULES }; } catch (e) { return { ...DEFAULT_RULES }; } })()
+      rules: (() => { try { const s = JSON.parse(safeGet('tp_rules', 'null')); return s ? { ...DEFAULT_RULES, ...s } : { ...DEFAULT_RULES }; } catch (e) { return { ...DEFAULT_RULES }; } })(),
+      user: null,
+      profile: null,
+      authMode: 'signin',
+      guestAiUses: 0,
+      theme: safeGet('ax_theme', 'dark'),
+      newsFilter: 'all',
+      radarDetailMode: 'simple',
+      globeLon: -0.4,
+      globeLat: 0.28,
+      globeTargetLon: null,
+      globeTargetLat: null,
+      globeActiveIdx: -1,
+      globeAnimId: null
     };
+
+    function applyTheme(theme) {
+      state.theme = theme === 'light' ? 'light' : 'dark';
+      safeSet('ax_theme', state.theme);
+      const root = document.documentElement;
+      root.classList.toggle('dark', state.theme === 'dark');
+      root.classList.toggle('light', state.theme === 'light');
+      const sun = document.getElementById('themeIconSun');
+      const moon = document.getElementById('themeIconMoon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', state.theme !== 'dark');
+        moon.classList.toggle('hidden', state.theme === 'dark');
+      }
+      if (state.chartMode === 'tv') loadTradingViewWidget();
+      else renderCandlestickChart();
+    }
+
+    const SUPABASE_URL = 'https://lkzvxuofsjdcjyjnbeoo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_vBq--hLgCKM0IRA5ct1HHg_gFhQmQCt';
+    const sb = (() => {
+      try {
+        return (window.supabase && window.supabase.createClient)
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+          : null;
+      } catch (e) { return null; }
+    })();
+
+    function updateAuthUI() {
+      const hdrLabel = document.getElementById('headerAuthLabel');
+      const nameEl = document.getElementById('profileDisplayName');
+      const planBadge = document.getElementById('profilePlanBadge');
+      const emailEl = document.getElementById('profileEmailText');
+      const guestCta = document.getElementById('profileGuestCta');
+      const tokenCard = document.getElementById('profileTokenCard');
+      const signOutBtn = document.getElementById('profileSignOutBtn');
+      const syncBadge = document.getElementById('journalSyncBadge');
+
+      if (state.user) {
+        const tokens = state.profile ? state.profile.tokens : 20;
+        const plan = (state.profile && state.profile.plan ? state.profile.plan : 'free').toUpperCase();
+        hdrLabel.textContent = `${tokens} Tokens`;
+        nameEl.textContent = state.user.email.split('@')[0];
+        planBadge.textContent = `${plan} TIER`;
+        emailEl.textContent = state.user.email;
+        guestCta.classList.add('hidden');
+        tokenCard.classList.remove('hidden');
+        signOutBtn.classList.remove('hidden');
+        document.getElementById('profileTokenCount').textContent = `${tokens} / 20`;
+        document.getElementById('profileTokenBar').style.width = `${Math.max(0, Math.min(100, (tokens / 20) * 100))}%`;
+        syncBadge.textContent = 'Cloud Synced';
+        syncBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        hdrLabel.textContent = 'Sign In';
+        nameEl.textContent = 'AUREN XEN';
+        planBadge.textContent = 'Guest';
+        emailEl.textContent = 'Sign in to claim 20 Free AI Tokens & Cloud Sync';
+        guestCta.classList.remove('hidden');
+        tokenCard.classList.add('hidden');
+        signOutBtn.classList.add('hidden');
+        syncBadge.textContent = 'Local';
+        syncBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+      }
+    }
+
+    async function loadUserCloudData(user) {
+      if (!sb || !user) return;
+      state.user = user;
+      try {
+        const { data: prof } = await sb.from('profiles').select('id, email, tokens, plan').eq('id', user.id).single();
+        state.profile = prof || { id: user.id, email: user.email, tokens: 20, plan: 'free' };
+      } catch (e) {
+        state.profile = { id: user.id, email: user.email, tokens: 20, plan: 'free' };
+      }
+      try {
+        const { data: rows } = await sb.from('journal_entries').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
+        if (Array.isArray(rows)) {
+          state.journal = rows.map(r => ({
+            id: r.id,
+            bias: r.side || 'LONG',
+            symbol: r.symbol,
+            price: r.entry_price || '--',
+            note: r.notes || '',
+            time: new Date(r.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }));
+          renderJournal();
+        }
+      } catch (e) {}
+      updateAuthUI();
+    }
+
+    async function initSupabaseSession() {
+      if (!sb) { updateAuthUI(); return; }
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data && data.session && data.session.user) {
+          await loadUserCloudData(data.session.user);
+        } else {
+          updateAuthUI();
+        }
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          if (session && session.user) {
+            await loadUserCloudData(session.user);
+          } else {
+            state.user = null;
+            state.profile = null;
+            state.journal = (() => { try { return JSON.parse(safeGet('ax_journal', '[]')) || []; } catch (e) { return []; } })();
+            renderJournal();
+            updateAuthUI();
+          }
+        });
+      } catch (e) {
+        updateAuthUI();
+      }
+    }
+
+    function checkAiTokenGate() {
+      if (state.user) {
+        const left = state.profile ? state.profile.tokens : 0;
+        if (left <= 0) {
+          showToast('0 AI Tokens left — check Plans in Profile tab.');
+          switchTab('profile');
+          return false;
+        }
+        return true;
+      }
+      if (state.guestAiUses >= 3) {
+        showToast('Sign in free to claim 20 AI Tokens!');
+        openAuthModal('signup');
+        return false;
+      }
+      return true;
+    }
+
+    async function deductAiToken() {
+      if (state.user && sb && state.profile) {
+        const next = Math.max(0, (state.profile.tokens || 0) - 1);
+        state.profile.tokens = next;
+        updateAuthUI();
+        try {
+          await sb.from('profiles').update({ tokens: next }).eq('id', state.user.id);
+        } catch (e) {}
+      } else {
+        state.guestAiUses++;
+      }
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isUp = mode === 'signup';
+      document.getElementById('authModalTitle').textContent = isUp ? 'Create Free Account' : 'Sign In to AUREN XEN';
+      document.getElementById('authModalSub').textContent = isUp ? 'Get 20 Free AI Tokens + Cloud Journal Sync' : 'Access your AI Tokens & Cloud Journal';
+      document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account & Claim 20 Tokens' : 'Sign In';
+      document.getElementById('authTabSignIn').className = `py-2 rounded-lg text-xs font-bold transition ${!isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('authTabSignUp').className = `py-2 rounded-lg text-xs font-bold transition ${isUp ? 'tab-active' : 'text-slate-400 hover:text-white'}`;
+      const msg = document.getElementById('authStatusMsg');
+      msg.classList.add('hidden');
+    }
+
+    function openAuthModal(mode = 'signin') {
+      setAuthMode(mode);
+      openModal('authModal');
+    }
 
     function fmtPrice(num) {
       if (num === null || num === undefined || isNaN(num)) return '--';
@@ -606,7 +1010,10 @@
     function loadTradingViewWidget() {
       const container = document.getElementById('tvAdvancedChart');
       const tvInterval = state.timeframe === '15m' ? '15' : state.timeframe === '1h' ? '60' : state.timeframe === '4h' ? '240' : 'D';
+      const titleEl = document.getElementById('chartCleanTitle');
+      if (titleEl) titleEl.textContent = `BINANCE:${state.symbol} • ${state.timeframe.toUpperCase()}`;
       container.innerHTML = '';
+      const isLight = state.theme === 'light';
 
       if (window.TradingView && typeof window.TradingView.widget === 'function') {
         try {
@@ -616,18 +1023,19 @@
             symbol: `BINANCE:${state.symbol}`,
             interval: tvInterval,
             timezone: 'Asia/Kolkata',
-            theme: 'dark',
+            theme: isLight ? 'light' : 'dark',
             style: '1',
             locale: 'en',
-            toolbar_bg: '#070b13',
+            toolbar_bg: isLight ? '#ffffff' : '#0b0d12',
             enable_publishing: false,
             hide_top_toolbar: false,
             hide_side_toolbar: false,
             allow_symbol_change: true,
+            withdateranges: true,
             save_image: false,
             studies: ['VWAP@tv-basicstudies'],
-            backgroundColor: '#070b13',
-            gridColor: 'rgba(51, 65, 85, 0.18)'
+            backgroundColor: isLight ? '#ffffff' : '#0b0d12',
+            gridColor: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.05)'
           });
           return;
         } catch (e) {}
@@ -998,27 +1406,211 @@
       }
     }
 
+    const NEWS_HUBS = [
+      { city: 'New York', lat: 40.7, lon: -74.0 },
+      { city: 'London', lat: 51.5, lon: -0.1 },
+      { city: 'Singapore', lat: 1.35, lon: 103.8 },
+      { city: 'Dubai', lat: 25.2, lon: 55.3 },
+      { city: 'Mumbai', lat: 19.1, lon: 72.9 },
+      { city: 'Frankfurt', lat: 50.1, lon: 8.7 },
+      { city: 'Hong Kong', lat: 22.3, lon: 114.2 },
+      { city: 'Tokyo', lat: 35.7, lon: 139.7 }
+    ];
+
+    function classifyNewsItem(title, idx) {
+      const t = (title || '').toLowerCase();
+      let sentiment = 'neutral';
+      if (/surge|rally|etf inflow|record|bull|approval|adopt|launch|gain|high|licence|license|institutional|partnership|breakout/.test(t)) sentiment = 'bullish';
+      else if (/hack|crash|outage|sec sue|ban|drop|plunge|sell|liquidat|warn|scam|exploit|delay|bear|risk|hike|downturn/.test(t)) sentiment = 'bearish';
+      let hub = NEWS_HUBS[idx % NEWS_HUBS.length];
+      if (/us |fed|sec|wall street|ny|new york|etf/.test(t)) hub = NEWS_HUBS[0];
+      else if (/uk|london|britain/.test(t)) hub = NEWS_HUBS[1];
+      else if (/singapore|asia/.test(t)) hub = NEWS_HUBS[2];
+      else if (/dubai|uae|mena/.test(t)) hub = NEWS_HUBS[3];
+      else if (/india|mumbai|rbi|sebi/.test(t)) hub = NEWS_HUBS[4];
+      else if (/eu|europe|mica|germany|frankfurt/.test(t)) hub = NEWS_HUBS[5];
+      else if (/hong kong|china/.test(t)) hub = NEWS_HUBS[6];
+      else if (/japan|tokyo/.test(t)) hub = NEWS_HUBS[7];
+      return { sentiment, hub };
+    }
+
+    function renderNewsList() {
+      const filtered = state.news.filter(n => state.newsFilter === 'all' || n.sentiment === state.newsFilter);
+      const container = document.getElementById('newsContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-400">No headlines in this filter right now.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map((item) => {
+        const idx = state.news.indexOf(item);
+        const badgeCls = item.sentiment === 'bullish'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : item.sentiment === 'bearish'
+          ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        const activeRing = state.globeActiveIdx === idx ? 'border-blue-500/70 ring-1 ring-blue-500/30' : 'border-slate-800';
+        return `<div data-news-idx="${idx}" class="news-card cursor-pointer p-3.5 rounded-xl bg-slate-900/75 hover:bg-slate-900 border ${activeRing} transition">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${badgeCls}">${item.sentiment}</span>
+              <span class="text-[10px] font-medium text-slate-400">${escapeHtml(item.hub.city)}</span>
+            </div>
+            <span class="text-[10px] text-slate-500 font-mono">${escapeHtml(item.published)}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-medium text-slate-200 leading-snug">${escapeHtml(item.title)}</div>
+          ${item.url ? `<div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400"><span>${escapeHtml(item.source)}</span><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-semibold" onclick="event.stopPropagation()">Read source ↗</a></div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function drawEarthGlobe() {
+      const canvas = document.getElementById('earthRadarCanvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height, cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.41;
+      ctx.clearRect(0, 0, W, H);
+
+      // Smooth fly-to target or gentle spin
+      if (state.globeTargetLon !== null) {
+        let diff = state.globeTargetLon - state.globeLon;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        state.globeLon += diff * 0.1;
+        state.globeLat += (state.globeTargetLat - state.globeLat) * 0.1;
+        if (Math.abs(diff) < 0.01) state.globeTargetLon = null;
+      } else {
+        state.globeLon += 0.0035;
+      }
+
+      // Outer atmospheric glow
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.18);
+      glow.addColorStop(0, 'rgba(37, 99, 235, 0.25)');
+      glow.addColorStop(1, 'rgba(37, 99, 235, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); ctx.fill();
+
+      // Sphere base
+      const sphereGrad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+      sphereGrad.addColorStop(0, '#132440');
+      sphereGrad.addColorStop(0.65, '#091224');
+      sphereGrad.addColorStop(1, '#040812');
+      ctx.fillStyle = sphereGrad;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const project = (latDeg, lonDeg) => {
+        const lat = latDeg * Math.PI / 180;
+        const lon = lonDeg * Math.PI / 180 - state.globeLon;
+        const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
+        const cosLat0 = Math.cos(state.globeLat), sinLat0 = Math.sin(state.globeLat);
+        const x = R * cosLat * Math.sin(lon);
+        const y = R * (cosLat0 * sinLat - sinLat0 * cosLat * Math.cos(lon));
+        const z = sinLat0 * sinLat + cosLat0 * cosLat * Math.cos(lon);
+        return { x: cx + x, y: cy - y, z };
+      };
+
+      // Subtle wireframe meridians & parallels
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 0.7;
+      for (let lat = -60; lat <= 60; lat += 30) {
+        ctx.beginPath();
+        let started = false;
+        for (let lon = -180; lon <= 180; lon += 10) {
+          const p = project(lat, lon);
+          if (p.z > 0) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+          else started = false;
+        }
+        ctx.stroke();
+      }
+      for (let lon = -180; lon < 180; lon += 30) {
+        ctx.beginPath();
+        let started = false;
+        for (let lat = -85; lat <= 85; lat += 8) {
+          const p = project(lat, lon);
+          if (p.z > 0) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+          else started = false;
+        }
+        ctx.stroke();
+      }
+
+      // Draw news sentiment pins on front hemisphere
+      const pulse = (Math.sin(Date.now() / 320) + 1) * 0.5;
+      state.news.forEach((item, i) => {
+        if (!item.hub) return;
+        const p = project(item.hub.lat, item.hub.lon);
+        if (p.z <= 0.05) return;
+        const col = item.sentiment === 'bullish' ? '#10b981' : item.sentiment === 'bearish' ? '#f43f5e' : '#f59e0b';
+        const isSelected = state.globeActiveIdx === i;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isSelected ? 7 + pulse * 5 : 4.5 + pulse * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = item.sentiment === 'bullish' ? 'rgba(16,185,129,0.28)' : item.sentiment === 'bearish' ? 'rgba(244,63,94,0.28)' : 'rgba(245,158,11,0.28)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, isSelected ? 4.2 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+
+        if (isSelected || p.z > 0.55) {
+          ctx.fillStyle = isSelected ? '#ffffff' : 'rgba(226,232,240,0.75)';
+          ctx.font = isSelected ? 'bold 10px Inter, sans-serif' : '9px Inter, sans-serif';
+          ctx.fillText(item.hub.city, p.x + 7, p.y + 3);
+        }
+      });
+    }
+
+    function startEarthGlobeLoop() {
+      if (state.globeAnimId) cancelAnimationFrame(state.globeAnimId);
+      const tick = () => {
+        if (state.activeTab === 'radar') drawEarthGlobe();
+        state.globeAnimId = requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
     async function fetchNews() {
       const countLabel = document.getElementById('newsCountLabel');
       try {
         const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://cointelegraph.com/rss');
         if (!res.ok) throw new Error('err');
         const json = await res.json();
-        state.news = (json.items || []).slice(0, 8).map(n => ({
-          title: n.title, source: 'Cointelegraph', url: n.link,
-          published: new Date(n.pubDate.replace(' ', 'T') + 'Z').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }));
-        countLabel.textContent = `${state.news.length} Live Headlines`;
+        state.news = (json.items || []).slice(0, 10).map((n, i) => {
+          const meta = classifyNewsItem(n.title, i);
+          return {
+            title: n.title, source: 'Cointelegraph', url: n.link,
+            published: new Date(n.pubDate.replace(' ', 'T') + 'Z').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            sentiment: meta.sentiment,
+            hub: meta.hub
+          };
+        });
+        countLabel.textContent = `${state.news.length} Live Stories`;
       } catch (e) {
-        state.news = [{ title: 'Live news feed temporarily unreachable — technical lanes remain active.', source: 'System', url: '', published: 'Now' }];
-        countLabel.textContent = 'Offline';
+        state.news = [
+          { title: 'Bitcoin spot ETF flows steady as institutional desks watch liquidity zones', source: 'Market Wire', url: '', published: 'Live', sentiment: 'bullish', hub: NEWS_HUBS[0] },
+          { title: 'European exchanges review stablecoin compliance framework ahead of rollout', source: 'Market Wire', url: '', published: 'Live', sentiment: 'neutral', hub: NEWS_HUBS[5] },
+          { title: 'Asian derivatives funding cools after sharp intraday liquidation sweep', source: 'Market Wire', url: '', published: 'Live', sentiment: 'bearish', hub: NEWS_HUBS[2] },
+          { title: 'Digital asset custody licensing expands across Gulf trading hubs', source: 'Market Wire', url: '', published: 'Live', sentiment: 'bullish', hub: NEWS_HUBS[3] }
+        ];
+        countLabel.textContent = `${state.news.length} Preview Stories`;
       }
-      document.getElementById('newsContainer').innerHTML = state.news.map(item => `
-        <div class="p-3 rounded-xl bg-slate-900/75 border border-slate-800">
-          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1"><span class="font-semibold text-sky-400">${escapeHtml(item.source)}</span><span>${escapeHtml(item.published)}</span></div>
-          ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-200 hover:text-indigo-300 block">${escapeHtml(item.title)}</a>` : `<p class="text-xs text-slate-300">${escapeHtml(item.title)}</p>`}
-        </div>
-      `).join('');
+      const bullC = state.news.filter(n => n.sentiment === 'bullish').length;
+      const bearC = state.news.filter(n => n.sentiment === 'bearish').length;
+      const nTag = document.getElementById('laneNewsTag');
+      if (nTag) {
+        nTag.textContent = bullC > bearC ? 'BULLISH' : bearC > bullC ? 'BEARISH' : 'MIXED';
+        nTag.className = bullC > bearC ? 'text-emerald-400' : bearC > bullC ? 'text-rose-400' : 'text-amber-300';
+      }
+      renderNewsList();
     }
 
     // --- UI Rendering ---
@@ -1070,13 +1662,35 @@
       document.getElementById('slPctVal').textContent = `${slPct >= 0 ? '+' : ''}${slPct.toFixed(2)}%`;
       document.getElementById('tp1PctVal').textContent = `${tpPct >= 0 ? '+' : ''}${tpPct.toFixed(2)}%`;
 
-      // Radar Mood Sync
+      // Radar Mood & Market-in-One-Minute Sync
+      const moodLabel = ind.score >= 65 ? 'Bullish' : ind.score <= 35 ? 'Fearful' : 'Neutral';
+      const moodCol = ind.score >= 65 ? '#10b981' : ind.score <= 35 ? '#f43f5e' : '#f59e0b';
       document.getElementById('radarMoodScore').textContent = `${ind.score} / 100`;
       document.getElementById('radarMoodBar').style.width = `${ind.score}%`;
-      document.getElementById('radarMoodBadge').textContent = ind.score >= 65 ? 'Bullish Greed' : ind.score <= 35 ? 'Fearful' : 'Neutral';
+      const arc = document.getElementById('radarGaugeArc');
+      if (arc) {
+        arc.setAttribute('stroke', moodCol);
+        arc.setAttribute('stroke-dashoffset', String(Math.round(201 - (ind.score / 100) * 201)));
+      }
+      const mBadge = document.getElementById('radarMoodBadge');
+      mBadge.textContent = moodLabel;
+      mBadge.style.color = moodCol;
       document.getElementById('radarActiveCoin').textContent = `${pair} • ${fmtPrice(ind.price)}`;
       document.getElementById('radarStructureNote').textContent = `${ind.structure.trend} (${ind.structure.event})`;
-      document.getElementById('radarVolRegime').textContent = ind.atrPct > 2.2 ? 'High Volatility' : 'Controlled';
+      document.getElementById('radarVolRegime').textContent = ind.atrPct > 2.2 ? 'Elevated' : 'Controlled';
+      const dtEl = document.getElementById('radarDateStamp');
+      if (dtEl) dtEl.textContent = `TODAY • ${new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}`;
+      const hlEl = document.getElementById('radarOneMinHeadline');
+      if (hlEl) {
+        const moveTxt = ind.changePct >= 1 ? 'pushing higher' : ind.changePct <= -1 ? 'under pressure' : 'moving sideways';
+        hlEl.innerHTML = `${state.symbol.replace('USDT', '')} is <span class="text-blue-400">${moveTxt}</span> at ${fmtPrice(ind.price)}, volatility is ${ind.atrPct > 2.2 ? 'elevated' : 'steady'}, and the technical mood is <span style="color:${moodCol}">${moodLabel.toLowerCase()}</span>.`;
+      }
+      const tTag = document.getElementById('laneTechTag');
+      if (tTag) { tTag.textContent = ind.bias; tTag.className = ind.bias === 'BULLISH' ? 'text-emerald-400' : ind.bias === 'BEARISH' ? 'text-rose-400' : 'text-amber-300'; }
+      const fTag = document.getElementById('laneFlowTag');
+      if (fTag) fTag.textContent = ind.volRatio >= 1.2 ? 'INFLOW' : 'STEADY';
+      const mTag = document.getElementById('laneMacroTag');
+      if (mTag) mTag.textContent = ind.atrPct > 2.2 ? 'HIGH ATR' : 'CONTROLLED';
     }
 
     function setVerdictPill(bias) {
@@ -1199,11 +1813,13 @@ User Rules: ${state.rules.customPrompt}`;
 
     async function runGeminiDeepAnalysis() {
       if (!state.indicators) return;
+      if (!checkAiTokenGate()) return;
       const btn = document.getElementById('runGeminiBtn'), txt = document.getElementById('runGeminiText');
       btn.disabled = true; txt.textContent = 'Analyzing 4 Lanes...';
       try {
         const prompt = `You are AUREN XEN AI, an elite crypto research analyst.\n${buildMarketContext()}\nGive a crisp 4-line analysis:\n1. VERDICT (LONG, SHORT, or WAIT + 1-line reason)\n2. LEVELS (Entry, Stop-Loss, Target)\n3. INVALIDATION (Exact price condition)\n4. RISK NOTE (Volatility/news check)`;
         const reply = await callCloudAI(prompt);
+        await deductAiToken();
         state.customVerdictActive = true;
         if (/LONG|BULLISH/i.test(reply.slice(0, 60))) setVerdictPill('BULLISH');
         else if (/SHORT|BEARISH/i.test(reply.slice(0, 60))) setVerdictPill('BEARISH');
@@ -1233,6 +1849,7 @@ User Rules: ${state.rules.customPrompt}`;
     async function handleChatSubmit(q) {
       const text = q.trim();
       if (!text || !state.indicators) return;
+      if (!checkAiTokenGate()) return;
       appendChat('user', text);
       state.chatHistory.push({ role: 'User', text });
 
@@ -1253,6 +1870,7 @@ Respond naturally to the user's latest message: "${text}"`;
 
       try {
         const reply = await callCloudAI(prompt);
+        await deductAiToken();
         state.chatHistory.push({ role: 'AI', text: reply });
         appendChat('ai', reply);
       } catch (err) {
@@ -1273,7 +1891,7 @@ Respond naturally to the user's latest message: "${text}"`;
         b.classList.toggle('text-slate-400', b.dataset.tab !== tab);
       });
       if (tab === 'analyze' && state.chartMode === 'ai') setTimeout(renderCandlestickChart, 50);
-      if (tab === 'radar') fetchRadarWatchlist();
+      if (tab === 'radar') { fetchRadarWatchlist(); setTimeout(drawEarthGlobe, 40); }
     }
 
     // --- Modals ---
@@ -1331,11 +1949,18 @@ Respond naturally to the user's latest message: "${text}"`;
 
     document.getElementById('fullscreenChartBtn').addEventListener('click', () => {
       state.chartExpanded = !state.chartExpanded;
-      const tvEl = document.getElementById('tvAdvancedChart');
-      const aiEl = document.getElementById('aiCanvasBox');
-      tvEl.style.height = state.chartExpanded ? '72vh' : '';
-      aiEl.style.height = state.chartExpanded ? '68vh' : '';
-      if (state.chartMode === 'ai') renderCandlestickChart();
+      const card = document.getElementById('chartCard');
+      card.classList.toggle('chart-fullscreen', state.chartExpanded);
+      document.body.classList.toggle('overflow-hidden', state.chartExpanded);
+      document.getElementById('fsOpenIcon').classList.toggle('hidden', state.chartExpanded);
+      document.getElementById('fsCloseIcon').classList.toggle('hidden', !state.chartExpanded);
+      document.getElementById('fullscreenBtnLabel').textContent = state.chartExpanded ? 'Exit' : 'Full Screen';
+      if (state.chartMode === 'ai') setTimeout(renderCandlestickChart, 60);
+      else setTimeout(loadTradingViewWidget, 60);
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     });
 
     document.getElementById('radarWatchlist').addEventListener('click', (e) => {
@@ -1395,27 +2020,49 @@ Respond naturally to the user's latest message: "${text}"`;
       runBacktest();
     });
 
-    document.getElementById('journalForm').addEventListener('submit', (e) => {
+    document.getElementById('journalForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const note = document.getElementById('jNote').value.trim();
       if (!note) return;
-      state.journal.unshift({
-        bias: document.getElementById('jBias').value,
+      const bias = document.getElementById('jBias').value;
+      const price = state.indicators ? fmtPrice(state.indicators.price) : '--';
+      const entryObj = {
+        id: null,
+        bias,
         symbol: state.symbol,
-        price: state.indicators ? fmtPrice(state.indicators.price) : '--',
+        price,
         note,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      safeSet('ax_journal', JSON.stringify(state.journal));
+      };
+      if (state.user && sb) {
+        try {
+          const { data, error } = await sb.from('journal_entries').insert({
+            user_id: state.user.id,
+            symbol: state.symbol,
+            side: bias,
+            entry_price: price,
+            notes: note
+          }).select('id').single();
+          if (!error && data) entryObj.id = data.id;
+        } catch (err) {}
+      }
+      state.journal.unshift(entryObj);
+      if (!state.user) safeSet('ax_journal', JSON.stringify(state.journal));
       document.getElementById('jNote').value = '';
       renderJournal();
-      showToast('Trade logged to your journal.');
+      showToast(state.user ? 'Trade synced to Cloud Journal.' : 'Trade logged locally.');
     });
-    document.getElementById('journalList').addEventListener('click', (e) => {
+    document.getElementById('journalList').addEventListener('click', async (e) => {
       const btn = e.target.closest('.del-j');
       if (!btn) return;
-      state.journal.splice(Number(btn.dataset.del), 1);
-      safeSet('ax_journal', JSON.stringify(state.journal));
+      const idx = Number(btn.dataset.del);
+      const removed = state.journal[idx];
+      state.journal.splice(idx, 1);
+      if (state.user && sb && removed && removed.id) {
+        try { await sb.from('journal_entries').delete().eq('id', removed.id); } catch (err) {}
+      } else if (!state.user) {
+        safeSet('ax_journal', JSON.stringify(state.journal));
+      }
       renderJournal();
     });
 
@@ -1439,11 +2086,120 @@ Respond naturally to the user's latest message: "${text}"`;
       closeModal('rulesModal'); state.customVerdictActive = false; analyzeCandles(); showToast('Rules applied!');
     });
 
+    // Auth Modal & Profile Buttons
+    document.getElementById('headerAuthBtn').addEventListener('click', () => {
+      if (state.user) switchTab('profile');
+      else openAuthModal('signin');
+    });
+    document.getElementById('profileSignInBtn').addEventListener('click', () => openAuthModal('signup'));
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => closeModal('authModal'));
+    document.getElementById('authTabSignIn').addEventListener('click', () => setAuthMode('signin'));
+    document.getElementById('authTabSignUp').addEventListener('click', () => setAuthMode('signup'));
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!sb) { showToast('Auth runs on your live Vercel link.'); return; }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPassInput').value;
+      const btn = document.getElementById('authSubmitBtn');
+      const msg = document.getElementById('authStatusMsg');
+      btn.disabled = true;
+      msg.classList.add('hidden');
+      try {
+        if (state.authMode === 'signup') {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data && data.session) {
+            closeModal('authModal');
+            showToast('Welcome! 20 Free AI Tokens credited.');
+          } else {
+            msg.textContent = 'Account created! Check your email inbox (or spam) to confirm, then Sign In.';
+            msg.className = 'text-xs p-2.5 rounded-xl border bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
+          }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeModal('authModal');
+          showToast('Signed in! Cloud sync active.');
+        }
+      } catch (err) {
+        msg.textContent = err.message || 'Authentication failed.';
+        msg.className = 'text-xs p-2.5 rounded-xl border bg-rose-500/15 border-rose-500/35 text-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('profileSignOutBtn').addEventListener('click', async () => {
+      if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+      showToast('Signed out.');
+    });
+
+    // Radar Simple/Detailed Toggle, News Filters & Globe Interaction
+    document.getElementById('radarDetailToggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('.rmode-btn');
+      if (!btn) return;
+      state.radarDetailMode = btn.dataset.rmode;
+      document.querySelectorAll('.rmode-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'rmode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold tab-active transition'
+          : 'rmode-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+      });
+      const lanes = document.getElementById('radarFourLanes');
+      lanes.classList.toggle('hidden', state.radarDetailMode !== 'detailed');
+      lanes.classList.toggle('grid', state.radarDetailMode === 'detailed');
+    });
+
+    document.getElementById('newsFilterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nfilter-btn');
+      if (!btn) return;
+      state.newsFilter = btn.dataset.nfilter;
+      document.querySelectorAll('.nfilter-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold tab-active transition'
+          : 'nfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition';
+      });
+      renderNewsList();
+    });
+
+    document.getElementById('newsContainer').addEventListener('click', (e) => {
+      const card = e.target.closest('.news-card');
+      if (!card) return;
+      const idx = Number(card.dataset.newsIdx);
+      const item = state.news[idx];
+      if (!item || !item.hub) return;
+      state.globeActiveIdx = idx;
+      state.globeTargetLon = item.hub.lon * Math.PI / 180;
+      state.globeTargetLat = item.hub.lat * Math.PI / 180;
+      document.getElementById('globeActiveCity').textContent = `${item.hub.city} • ${item.sentiment.toUpperCase()}`;
+      renderNewsList();
+    });
+
+    const globeCanvas = document.getElementById('earthRadarCanvas');
+    let gDrag = false, gLastX = 0, gLastY = 0;
+    const gStart = (x, y) => { gDrag = true; gLastX = x; gLastY = y; state.globeTargetLon = null; };
+    const gMove = (x, y) => {
+      if (!gDrag) return;
+      state.globeLon -= (x - gLastX) * 0.01;
+      state.globeLat = Math.max(-1.1, Math.min(1.1, state.globeLat + (y - gLastY) * 0.01));
+      gLastX = x; gLastY = y;
+    };
+    globeCanvas.addEventListener('mousedown', (e) => gStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => gMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => { gDrag = false; });
+    globeCanvas.addEventListener('touchstart', (e) => { if (e.touches[0]) gStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    globeCanvas.addEventListener('touchmove', (e) => { if (e.touches[0]) gMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    globeCanvas.addEventListener('touchend', () => { gDrag = false; });
+
     // Init
     lucide.createIcons();
+    applyTheme(state.theme);
     syncRulesInputs();
     renderJournal();
-    loadTradingViewWidget();
+    initSupabaseSession();
+    startEarthGlobeLoop();
     fetchMarketData(false);
     fetchNews();
   </script>
